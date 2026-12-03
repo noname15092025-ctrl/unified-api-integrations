@@ -347,6 +347,37 @@ details.sch > summary::-webkit-details-marker { display: none; }
 .cat-head { margin: 0 0 4px; font-size: 21px; }
 .cat-note { color: var(--muted); font-size: 13.5px; margin: 0 0 18px; }
 
+/* ---------------- unified FAQ navigation and search ---------------- */
+.faq-nav-group { position: relative; flex: 0 0 auto; align-self: stretch; }
+.faq-nav-toggle { appearance: none; display: inline-flex; align-items: center; gap: 7px; height: 100%; padding: 10px 10px 8px; border: 0; border-bottom: 2.5px solid transparent; background: none; color: var(--muted); cursor: pointer; font: inherit; font-size: clamp(10px, .88vw, 12px); font-weight: 700; white-space: nowrap; }
+.faq-nav-toggle:hover, .faq-nav-toggle.active { color: var(--accent); }
+.faq-nav-toggle.active { border-bottom-color: var(--accent); }
+.faq-nav-toggle .cnt { display: inline-block; font-size: 10px; font-weight: 600; color: var(--muted); background: var(--line-2); border-radius: 20px; padding: 1px 5px; }
+.faq-nav-chev { font-size: 9px; transition: transform .15s ease; }
+.faq-nav-group:not(.open) .faq-nav-chev { transform: rotate(-90deg); }
+.faq-nav-menu { display: none; position: absolute; top: calc(100% - 1px); right: 0; z-index: 90; width: 265px; max-width: calc(100vw - 20px); padding: 6px; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 0 0 10px 10px; box-shadow: var(--shadow); }
+.faq-nav-group.open .faq-nav-menu { display: flex; }
+.faq-nav-menu .tab { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 9px 10px; border: 0; border-radius: 7px; text-align: left; font-size: 13px; white-space: normal; }
+.faq-nav-menu .tab .cnt { margin-left: 8px; flex: 0 0 auto; }
+.faq-all-intro { color: var(--muted); margin: 0 0 16px; }
+.faq-all-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 0 8px; }
+.faq-all-controls input { flex: 1 1 320px; min-width: 180px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); font: inherit; font-size: 14px; }
+.faq-all-controls input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.faq-all-source { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink-2); cursor: pointer; font: inherit; font-size: 12px; }
+.faq-all-source.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.faq-all-source .cnt { margin-left: 3px; color: var(--muted); font-size: 10px; }
+.faq-all-count { color: var(--muted); font-size: 12px; margin: 8px 0 14px; }
+.faq-all-card { margin: 0 0 9px; }
+.faq-all-card > summary { align-items: flex-start; }
+.faq-all-card .faq-all-badge { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 700; }
+.faq-all-card .faq-all-question { font-weight: 650; }
+.faq-all-meta { color: var(--muted); font-size: 11.5px; margin: 7px 0 0 2px; }
+.faq-all-answer { overflow-wrap: anywhere; }
+.faq-all-answer .faq-all-origin { border-top: 1px solid var(--line-2); margin-top: 12px; padding-top: 8px; color: var(--muted); font-size: 11.5px; }
+.faq-all-sidebar { font-size: 13px; color: var(--muted); line-height: 1.5; padding: 6px 8px; }
+.faq-all-sidebar h3 { margin: 5px 0 8px; color: var(--ink); font-size: 14px; }
+.faq-all-sidebar .op-link { font-size: 12.5px; }
+
 .src-head {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   margin: 26px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
@@ -707,10 +738,16 @@ body.editing .has-ru { text-decoration: none; }
     <button class="tab" data-tab="doc-errors">Справочник ошибок<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-playbooks">Плейбуки<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-grafana">Графана<span class="cnt">0</span></button>
-    <button class="tab" data-tab="doc-frc-faq">FAQ FRC — Slots Platform<span class="cnt">0</span></button>
-    <button class="tab" data-tab="faq">FAQ<span class="cnt">74</span></button>
-    <button class="tab" data-tab="faq-tg">FAQ TG<span class="cnt">0</span></button>
-    <button class="tab" data-tab="faq-slack">FAQ Slack<span class="cnt">0</span></button>
+    <div class="faq-nav-group open" id="faq-nav-group">
+      <button class="faq-nav-toggle" id="faq-nav-toggle" type="button" aria-expanded="true" aria-controls="faq-nav-menu"><span class="faq-nav-chev" aria-hidden="true">▼</span><span>FAQ общий</span><span class="cnt" id="faq-nav-count">0</span></button>
+      <div class="faq-nav-menu" id="faq-nav-menu">
+        <button class="tab" data-tab="faq-all">Все вопросы<span class="cnt">0</span></button>
+        <button class="tab" data-tab="doc-frc-faq">FAQ FRC — Slots Platform<span class="cnt">0</span></button>
+        <button class="tab" data-tab="faq">FAQ<span class="cnt">0</span></button>
+        <button class="tab" data-tab="faq-tg">FAQ TG<span class="cnt">0</span></button>
+        <button class="tab" data-tab="faq-slack">FAQ Slack<span class="cnt">0</span></button>
+      </div>
+    </div>
     <button class="tab" data-tab="ref/1158250641">Тикетницы<span class="cnt">0</span></button>
     <button class="tab" data-tab="ref/1446707256">Креды б2б<span class="cnt">0</span></button>
   </div>
@@ -1398,6 +1435,7 @@ If new parameters or features appear in the API, we will let you know.`},
       S.tab = p[0]; S.api = p[0]; S.uid = p[1] || null; return;
     }
     if (DATA.docs && DATA.docs.some(function(d){return d.key===p[0];})) { S.tab=p[0]; S.doc=p[1]||null; return; }
+    if (p[0] === "faq-all") { S.tab = "faq-all"; return; }
     if (p[0] === "faq") {
       S.tab = "faq"; S.cat = p[1] || null; S.page = p[2] || null;
       if (p[2] && /^\d+$/.test(p[3] || "")) { S.openQa = p[2] + "#" + p[3]; S.scrollQa = true; }
@@ -1754,6 +1792,170 @@ If new parameters or features appear in the API, we will let you know.`},
         "<span>" + esc(SP[r.space] || r.space) + " · " + esc(r.title) + "</span></a>";
     });
     return h + "</div>";
+  }
+
+  function faqAllItems() {
+    var out = [];
+    (FAQ.categories || []).forEach(function (cat) {
+      cat.blocks.forEach(function (blk) {
+        blk.pairs.forEach(function (pair, i) {
+          out.push({ source: "faq", label: "FAQ", topic: cat.title, q: pair.q, a: pair.a,
+            meta: blk.title, url: blk.url || ("#/faq/" + cat.id + "/" + blk.page),
+            href: "#/faq/" + cat.id + "/" + blk.page, extra: pair.extra || null, index: i });
+        });
+      });
+    });
+    (window.TG_FAQ || []).forEach(function (it, i) {
+      out.push({ source: "faq-tg", label: "FAQ TG", topic: (window.TG_TOPICS || {})[it.t] || it.t,
+        q: it.q, a: it.a, meta: "Telegram", url: it.u || "", item: it, index: i });
+    });
+    (window.SL_FAQ || []).forEach(function (it, i) {
+      out.push({ source: "faq-slack", label: "FAQ Slack", topic: (window.SL_TOPICS || {})[it.t] || it.t,
+        q: it.q, a: it.a, meta: (it.ch || "Slack") + (it.d ? " · " + it.d : ""), url: it.u || "", item: it, index: i });
+    });
+    var frc = (DATA.docs || []).filter(function (d) { return d.key === "doc-frc-faq"; })[0];
+    if (frc && frc.content) {
+      var chunks = frc.content.split(/\n##\s+/);
+      var intro = chunks.shift() || "";
+      var introTitle = (intro.match(/^#\s+(.+)$/m) || [])[1] || "Общие принципы FRC";
+      intro = intro.replace(/^#.*$/m, "").trim();
+      out.push({ source: "doc-frc-faq", label: "FAQ FRC", topic: "Общие сведения", q: introTitle,
+        a: intro, meta: "Free Round Campaigns", href: "#/doc-frc-faq" });
+      chunks.forEach(function (chunk, i) {
+        var nl = chunk.indexOf("\n");
+        var title = (nl < 0 ? chunk : chunk.slice(0, nl)).trim().replace(/\*\*/g, "");
+        var answer = nl < 0 ? "" : chunk.slice(nl + 1).trim();
+        answer = answer.replace(/!\[[^\]]*\]\([^)]*\)/g, "").trim();
+        if (title && answer) out.push({ source: "doc-frc-faq", label: "FAQ FRC", topic: "Free Round Campaigns",
+          q: title, a: answer, meta: "FAQ FRC — Slots Platform", href: "#/doc-frc-faq", index: i });
+      });
+    }
+    return out;
+  }
+
+  var FAQ_ALL_SYNONYMS = {
+    timeout: ["таймаут", "тайм аут", "время ожидания"], таймаут: ["timeout", "превышено время ожидания"],
+    retry: ["повтор", "повторный запрос", "повторная попытка", "redelivery"], повтор: ["retry", "retries", "redelivery"],
+    debit: ["ставка", "списание"], credit: ["выигрыш", "зачисление"], bet: ["ставка", "списание"],
+    win: ["выигрыш", "зачисление"], refund: ["рефанд", "возврат", "отмена"], рефанд: ["refund", "возврат"],
+    player: ["игрок", "b2c_id"], игрок: ["player", "b2c_id"], round: ["раунд", "round_id", "finish_round", "round_closed"],
+    раунд: ["round", "round_id", "round_closed"], isclose: ["round_closed", "закрытие", "закрыт"],
+    freebonus: ["free bonus", "фриспин", "бонус"], currency: ["валюта", "валюты"], provider: ["провайдер", "вендор"]
+  };
+  function faqAllNorm(value) {
+    return String(value || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-z0-9а-я_]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function faqAllQueryGroups(value) {
+    var q = faqAllNorm(value), groups = [];
+    var phrases = [
+      ["player not found", ["игрок не найден", "неизвестный игрок"]],
+      ["not enough funds", ["недостаточно средств", "insufficient funds"]],
+      ["free bonus", ["freebonus", "фриспин", "бонус"]],
+      ["закрытие раунда", ["round_closed", "finish_round", "isclose"]]
+    ];
+    phrases.forEach(function (entry) {
+      if (q.indexOf(entry[0]) >= 0) {
+        groups.push([entry[0]].concat(entry[1]).map(faqAllNorm));
+        q = q.replace(entry[0], " ");
+      }
+    });
+    var stop = /^(the|is|a|an|and|or|for|to|what|how|do|does|with|on|in|of|что|как|ли|в|на|при|из|и|а|для|с|по|это|есть)$/;
+    (q.match(/[a-z0-9а-я_]+/g) || []).forEach(function (word) {
+      if (stop.test(word)) return;
+      groups.push([word].concat(FAQ_ALL_SYNONYMS[word] || []).map(faqAllNorm));
+    });
+    return groups;
+  }
+  function faqAllMatch(text, query) {
+    var groups = faqAllQueryGroups(query);
+    if (!groups.length) return true;
+    var hay = " " + faqAllNorm(text) + " ";
+    var hits = groups.filter(function (group) {
+      return group.some(function (term) { return term && hay.indexOf(" " + term + " ") >= 0; });
+    }).length;
+    return hits >= Math.max(1, Math.ceil(groups.length * 0.65));
+  }
+  function faqAllScore(text, question, query) {
+    var q = faqAllNorm(query), hay = faqAllNorm(text), title = faqAllNorm(question), score = 0;
+    if (q && title.indexOf(q) >= 0) score += 12;
+    if (q && hay.indexOf(q) >= 0) score += 5;
+    faqAllQueryGroups(query).forEach(function (group) {
+      if (group.some(function (term) { return title.indexOf(term) >= 0; })) score += 4;
+      else if (group.some(function (term) { return hay.indexOf(term) >= 0; })) score += 1;
+    });
+    return score;
+  }
+  function faqAllAnswer(it) {
+    if (it.source === "faq") {
+      var source = it.url ? '<div class="faq-all-origin">Источник: <a href="' + attr(it.url) + '" target="_blank" rel="noopener">' + esc(it.meta || "Confluence") + '</a></div>' : "";
+      return md(it.a) + source;
+    }
+    if (it.source === "faq-tg") {
+      var tg = it.item || {};
+      var sourceTg = (tg.u ? '<div class="faq-all-origin">Источник: <a href="' + attr(tg.u) + '" target="_blank" rel="noopener">открыть переписку</a></div>' : "") + (typeof tgSources === "function" ? tgSources(tg) : "");
+      return '<div class="ans-plain">' + esc(it.a) + "</div>" + sourceTg;
+    }
+    if (it.source === "faq-slack") {
+      return md(it.a) + (it.item && typeof slSource === "function" ? slSource(it.item) : "");
+    }
+    return md(it.a) + '<div class="faq-all-origin">Источник: <a href="' + attr(it.href || "#/doc-frc-faq") + '">открыть FAQ FRC</a></div>';
+  }
+  function faqAllView() {
+    var items = faqAllItems(), counts = { faq: 0, "faq-tg": 0, "faq-slack": 0, "doc-frc-faq": 0 };
+    items.forEach(function (it) { counts[it.source] = (counts[it.source] || 0) + 1; });
+    var h = '<div class="crumbs">FAQ общий</div><h1 class="cat-head">Общий FAQ</h1>';
+    h += '<p class="faq-all-intro">Единый поиск по вопросам FAQ, Telegram, Slack и FAQ FRC. Можно искать по словам из вопроса, ответа, названия API-метода или близкому термину на русском и английском.</p>';
+    h += '<div class="faq-all-controls"><input id="faq-all-filter" type="search" placeholder="Например: повтор debit, player not found, закрытие раунда…" autocomplete="off"></div>';
+    h += '<div class="faq-all-controls faq-all-filters">';
+    [["all","Все источники"],["faq","FAQ"],["faq-tg","FAQ TG"],["faq-slack","FAQ Slack"],["doc-frc-faq","FAQ FRC"]].forEach(function (f, i) {
+      var n = f[0] === "all" ? items.length : counts[f[0]];
+      h += '<button type="button" class="faq-all-source' + (i === 0 ? " active" : "") + '" data-faq-source="' + f[0] + '">' + f[1] + ' <span class="cnt">' + n + "</span></button>";
+    });
+    h += '</div><div class="faq-all-count" id="faq-all-count">' + items.length + " вопросов</div>";
+    h += '<div id="faq-all-list">';
+    items.forEach(function (it, i) {
+      var searchText = [it.q, it.a, it.topic, it.meta, it.label, it.extra ? JSON.stringify(it.extra) : ""].join(" ");
+      h += '<details class="qa faq-all-card" data-faq-source="' + it.source + '" data-faq-search="' + attr(faqAllNorm(searchText)) +
+        '" data-faq-question="' + attr(faqAllNorm(it.q)) + '"><summary><span class="faq-all-badge">' + esc(it.label) +
+        '</span><span class="faq-all-question">' + esc(it.q) + '</span></summary><div class="ans faq-all-answer">' +
+        faqAllAnswer(it) + '<div class="faq-all-meta">' + esc(it.topic || it.meta || "") + '</div></div></details>';
+    });
+    h += "</div><div class=\"empty\" id=\"faq-all-empty\" style=\"display:none\">Ничего не найдено. Попробуйте синоним или выберите другой источник.</div>";
+    return h;
+  }
+  function faqAllSide() {
+    return '<div class="faq-all-sidebar"><h3>Общий FAQ</h3><div>Поиск по ' + faqAllItems().length + ' ответам из четырёх источников.</div>' +
+      '<div class="note">Существующие разделы открываются из выпадающего меню «FAQ общий» над страницей.</div></div>';
+  }
+  function bindFaqAll() {
+    var input = document.getElementById("faq-all-filter"), filter = "all";
+    if (!input) return;
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".faq-all-card"));
+    var count = document.getElementById("faq-all-count"), empty = document.getElementById("faq-all-empty");
+    function apply() {
+      var q = input.value, visible = [];
+      cards.forEach(function (card) {
+        var srcOk = filter === "all" || card.dataset.faqSource === filter;
+        var match = srcOk && faqAllMatch(card.dataset.faqSearch + " " + card.dataset.faqQuestion, q);
+        card.style.display = match ? "" : "none";
+        if (match) visible.push(card);
+      });
+      visible.sort(function (a, b) {
+        return faqAllScore(b.dataset.faqSearch, b.dataset.faqQuestion, q) - faqAllScore(a.dataset.faqSearch, a.dataset.faqQuestion, q);
+      });
+      var list = document.getElementById("faq-all-list");
+      visible.forEach(function (card) { list.appendChild(card); });
+      count.textContent = visible.length + (visible.length === 1 ? " вопрос" : " вопросов");
+      empty.style.display = visible.length ? "none" : "block";
+    }
+    input.addEventListener("input", apply);
+    document.querySelectorAll(".faq-all-source").forEach(function (button) {
+      button.addEventListener("click", function () {
+        filter = button.dataset.faqSource;
+        document.querySelectorAll(".faq-all-source").forEach(function (b) { b.classList.toggle("active", b === button); });
+        apply();
+      });
+    });
   }
 
   /* "file + sources + download button" box used by FAQ pages and documents */
@@ -4069,9 +4271,14 @@ If new parameters or features appear in the API, we will let you know.`},
   function render() {
     /* содержание ref-страницы не «прилипает», чтобы не перекрывать текст при прокрутке */
     sideEl.classList.toggle("side-static", S.tab === "faq" && !!S.ref);
-    document.querySelectorAll(".tab").forEach(function (t) {
+    document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
       t.classList.toggle("active", t.dataset.tab === (S.ref ? "ref/" + S.ref : S.tab));
     });
+    var faqGroup = document.getElementById("faq-nav-group");
+    var faqToggle = document.getElementById("faq-nav-toggle");
+    var faqOpenRoute = ["faq-all","doc-frc-faq","faq","faq-tg","faq-slack"].indexOf(S.tab) >= 0;
+    if (faqGroup) faqGroup.classList.toggle("active", faqOpenRoute);
+    if (faqToggle) faqToggle.classList.toggle("active", faqOpenRoute);
 
     var docPage = S.tab === "home" ? HOME_DOC : DATA.docs && DATA.docs.filter(function(d){return d.key===S.tab;})[0];
     if (docPage) {
@@ -4086,6 +4293,9 @@ If new parameters or features appear in the API, we will let you know.`},
     } else if (S.tab === "check") {
       sideEl.innerHTML = chkSide();
       mainEl.innerHTML = chkView();
+    } else if (S.tab === "faq-all") {
+      sideEl.innerHTML = faqAllSide();
+      mainEl.innerHTML = faqAllView();
     } else if (TOPIC_FAQS[S.tab]) {
       var tc = TOPIC_FAQS[S.tab];
       sideEl.innerHTML = renderSideTopics(tc.list, tc.topics, "#/" + S.tab, tc.filterId, S[tc.q] || "");
@@ -4138,6 +4348,7 @@ If new parameters or features appear in the API, we will let you know.`},
 
   function bindDynamic() {
     hydrateBase64Images(mainEl);
+    bindFaqAll();
     bindBase64Files(mainEl);
     bindCredLock();
     chkBind();
@@ -4485,23 +4696,34 @@ If new parameters or features appear in the API, we will let you know.`},
     initRuTips();
     initToTop();
 
-    document.querySelectorAll(".tab").forEach(function (t) {
+    var faqNavToggle = document.getElementById("faq-nav-toggle");
+    if (faqNavToggle) faqNavToggle.addEventListener("click", function () {
+      var group = document.getElementById("faq-nav-group");
+      var open = group.classList.toggle("open");
+      faqNavToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
       t.addEventListener("click", function () {
         S.of = S.fq = S.tq = S.sq = "";
+        var faqGroup = t.closest("#faq-nav-group");
+        if (faqGroup) { faqGroup.classList.remove("open"); var faqToggle = document.getElementById("faq-nav-toggle"); if (faqToggle) faqToggle.setAttribute("aria-expanded", "false"); }
         nav(t.dataset.tab === "faq" ? "#/faq" : "#/" + t.dataset.tab);
       });
     });
 
-    document.querySelectorAll(".tab").forEach(function (t) {
+    document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
       if (t.dataset.tab === "b2b") t.querySelector(".cnt").textContent = Object.keys(APIS.b2b.operations).length;
       if (t.dataset.tab === "aggr") t.querySelector(".cnt").textContent = Object.keys(APIS.aggr.operations).length;
       if (t.dataset.tab === "faq") t.querySelector(".cnt").textContent = faqQaCount();
+      if (t.dataset.tab === "faq-all") t.querySelector(".cnt").textContent = faqAllItems().length;
       if (TOPIC_FAQS[t.dataset.tab]) t.querySelector(".cnt").textContent = TOPIC_FAQS[t.dataset.tab].list.length;
       if (t.dataset.tab === "mancala") t.querySelector(".cnt").textContent = Object.keys(APIS.mancala.operations).length;
       if (t.dataset.tab === "check" && t.querySelector(".cnt")) t.querySelector(".cnt").textContent = chkOpsCount();
       if (APIS[t.dataset.tab]) t.querySelector(".cnt").textContent = Object.keys(APIS[t.dataset.tab].operations).length;
       if (DATA.docs && DATA.docs.some(function(d){return d.key===t.dataset.tab;})) { var dp=DATA.docs.filter(function(d){return d.key===t.dataset.tab;})[0]; t.querySelector(".cnt").textContent=docHeadings(dp).length; }
     });
+    var faqNavCount = document.getElementById("faq-nav-count");
+    if (faqNavCount) faqNavCount.textContent = faqAllItems().length;
     updateRefCounts(); warmRefLocks();
 
     searchInput.addEventListener("input", runSearch);
