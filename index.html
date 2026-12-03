@@ -1026,7 +1026,7 @@ If new parameters or features appear in the API, we will let you know.`},
     s = s.replace(/\u0000I(\d+)\u0000/g, function (_, i) {
       var image = images[+i];
       var base64Image = /^base64:(assets\/[A-Za-z0-9_./%+-]+\.b64)$/.exec(image.src);
-      if (base64Image) return '<img class="doc-image" data-base64-src="' + attr(base64Image[1]) + '" alt="' + attr(image.alt || "изображение") + '" loading="lazy">';
+      if (base64Image) return '<a class="doc-image-link" href="#" data-image-preview="1" aria-label="Открыть изображение: ' + attr(image.alt || "изображение") + '"><img class="doc-image" data-base64-src="' + attr(base64Image[1]) + '" alt="' + attr(image.alt || "изображение") + '" loading="lazy"></a>';
       if (!/^(https?:\/\/[^\s\"'<>]+|(?:\.\.\/|\.\/)?[A-Za-z0-9_./%+-]+)$/.test(image.src)) return esc(image.alt || "Изображение");
       var thumb = /^thumb:\s*/.test(image.alt || ""); if (thumb) image.alt = image.alt.replace(/^thumb:\s*/, "");
       return '<a class="doc-image-link' + (thumb ? ' md-thumb' : '') + '" href="' + attr(image.src) + '" data-image-preview="1" aria-label="Открыть изображение: ' + attr(image.alt || "изображение") + '"><img class="doc-image" src="' + attr(image.src) + '"' + imgSizeAttrs(image.src, thumb) + ' alt="' + attr(image.alt) + '" loading="lazy"></a>';
@@ -4755,7 +4755,7 @@ If new parameters or features appear in the API, we will let you know.`},
         overlay.setAttribute("aria-modal", "true");
         overlay.setAttribute("aria-label", imageLink.getAttribute("aria-label") || "Просмотр изображения");
         var fullImage = document.createElement("img");
-        fullImage.src = imageLink.href;
+        var previewImage = imageLink.querySelector("img"); fullImage.src = previewImage ? previewImage.src : imageLink.href;
         fullImage.alt = imageLink.querySelector("img").alt;
         var close = document.createElement("button");
         close.type = "button";
