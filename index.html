@@ -730,7 +730,7 @@ body.editing .has-ru { text-decoration: none; }
     <button class="tab" data-tab="round-check">Round Check (JSON)<span class="cnt">1</span></button>
     <button class="tab" data-tab="bet-history">Bet History<span class="cnt">1</span></button>
     <button class="tab" data-tab="broit">BroIT Provider API<span class="cnt">13</span></button>
-    <button class="tab" data-tab="winfinity">Winfinity &amp; Red Carat Provider API<span class="cnt">0</span></button>
+    <div class="winfinity-nav-group" id="winfinity-nav-group"><button class="tab" data-tab="winfinity">Winfinity &amp; Red Carat Provider API<span class="winfinity-nav-chev" aria-hidden="true">▼</span><span class="cnt">0</span></button><div class="winfinity-nav-menu" id="winfinity-nav-menu"><button class="tab" type="button" id="winfinity-process-link">Процесс интеграции B2B (Red Carat/Winfinity B2B REV INT SW)</button></div></div>
     <button class="tab" data-tab="doc-backoffice">Back Office<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-incidents">Incident Management<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-postman">Postman<span class="cnt">0</span></button>
@@ -1741,7 +1741,6 @@ If new parameters or features appear in the API, we will let you know.`},
   function renderSideApi(api, filter) {
     var f = (filter || "").toLowerCase();
     var h = '<div class="side-search"><input id="op-filter" placeholder="Фильтр эндпоинтов…" value="' + attr(filter || "") + '"></div>';
-    if (api.key === "winfinity") h += '<div class="grp"><div class="grp-items"><button class="op-link' + (S.doc === "process" ? " active" : "") + '" data-nav="#/winfinity/process"><span class="p">Процесс интеграции B2B (Red Carat/Winfinity B2B REV INT SW)</span></button></div></div>';
     var shown = 0;
     api.groups.forEach(function (g, gi) {
       var ops = g.ops.filter(function (uid) {
@@ -4276,6 +4275,10 @@ If new parameters or features appear in the API, we will let you know.`},
     document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
       t.classList.toggle("active", t.dataset.tab === (S.ref ? "ref/" + S.ref : S.tab));
     });
+    var winfinityNavGroup = document.getElementById("winfinity-nav-group");
+    if (winfinityNavGroup) winfinityNavGroup.classList.toggle("open", S.tab === "winfinity");
+    var winfinityProcessLink = document.getElementById("winfinity-process-link");
+    if (winfinityProcessLink) winfinityProcessLink.classList.toggle("active", S.tab === "winfinity" && S.doc === "process");
     var faqGroup = document.getElementById("faq-nav-group");
     var faqToggle = document.getElementById("faq-nav-toggle");
     var faqOpenRoute = ["faq-all","doc-frc-faq","faq","faq-tg","faq-slack"].indexOf(S.tab) >= 0;
@@ -4700,6 +4703,8 @@ If new parameters or features appear in the API, we will let you know.`},
     initRuTips();
     initToTop();
 
+    var winfinityProcessLink = document.getElementById("winfinity-process-link");
+    if (winfinityProcessLink) winfinityProcessLink.addEventListener("click", function () { S.of = ""; nav("#/winfinity/process"); });
     var faqNavToggle = document.getElementById("faq-nav-toggle");
     if (faqNavToggle) faqNavToggle.addEventListener("click", function () {
       var group = document.getElementById("faq-nav-group");
@@ -4883,6 +4888,12 @@ If new parameters or features appear in the API, we will let you know.`},
   .main > .tabs .faq-nav-group { flex: 1 0 100%; }
   .main > .tabs .faq-nav-menu { width: 100%; }
 }
+.main > .tabs .winfinity-nav-group { display:flex; flex-direction:column; flex:0 0 auto; }
+.main > .tabs .winfinity-nav-chev { margin-left:auto; font-size:9px; transition:transform .15s ease; }
+.main > .tabs .winfinity-nav-group:not(.open) .winfinity-nav-chev { transform:rotate(-90deg); }
+.main > .tabs .winfinity-nav-menu { display:none; flex-direction:column; gap:2px; padding:3px 0 4px 10px; }
+.main > .tabs .winfinity-nav-group.open .winfinity-nav-menu { display:flex; }
+.main > .tabs .winfinity-nav-menu .tab { width:100%; min-width:0; padding:7px 10px; font-size:12px; line-height:1.35; }
 </style>
 
 <button id="aiw-launch" class="aiw-launch" type="button" aria-label="Спросить ИИ-ассистента">
