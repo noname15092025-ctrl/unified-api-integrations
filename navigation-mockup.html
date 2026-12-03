@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет — единый портал интеграций</title>
+<style>
+:root{color-scheme:dark;--bg:#0e131a;--panel:#151c25;--panel2:#1a2330;--line:#2a3544;--ink:#eef3fb;--muted:#9aa8bb;--blue:#79a8ff;--green:#57c99b;--shadow:0 12px 32px #0005}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+a{color:inherit;text-decoration:none}.shell{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+.sidebar{background:#111821;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-size:16px;font-weight:750;padding:8px 10px 24px;letter-spacing:.1px}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:3px}
+.nav-title{padding:18px 10px 7px;color:#77869b;text-transform:uppercase;letter-spacing:.09em;font-size:10px;font-weight:750}
+.nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:#c5cfdd;font-size:13px}
+.nav a:hover,.nav a.active{background:#202d40;color:#fff}.ico{width:20px;text-align:center;color:#8fb4ff}
+.side-bottom{border-top:1px solid var(--line);margin:18px 5px 0;padding:14px 5px;color:var(--muted);font-size:11px}
+main{min-width:0}.topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#111821}
+.crumb{color:var(--muted);font-size:12px}.top-actions{display:flex;gap:9px;align-items:center}.badge{border:1px solid var(--line);border-radius:20px;padding:5px 10px;color:#b8c5d6;font-size:11px}
+.wrap{max-width:1260px;margin:auto;padding:38px 38px 70px}.eyebrow{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.16;letter-spacing:-.03em;margin:10px 0 12px}.lead{color:var(--muted);max-width:720px;font-size:15px;margin:0 0 25px}
+.search{display:flex;align-items:center;gap:12px;max-width:700px;border:1px solid #35445a;background:#171f2b;border-radius:11px;padding:0 15px;height:52px;box-shadow:var(--shadow)}
+.search span{color:var(--muted);font-size:18px}.search input{border:0;outline:0;background:transparent;color:var(--ink);width:100%;font-size:14px}.search kbd{color:#8796aa;border:1px solid #3a4656;border-radius:5px;padding:2px 6px;font-size:10px}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:35px 0 14px}.section-head h2{margin:0;font-size:18px}.section-head p{margin:0;color:var(--muted);font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.step,.card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:17px;transition:.18s ease}
+.step:hover,.card:hover{border-color:#516b90;transform:translateY(-2px);background:#192331}
+.step-num{font-size:11px;color:var(--blue);font-weight:750}.step h3{margin:8px 0 5px;font-size:15px}.step p,.card p{margin:0;color:var(--muted);font-size:12px}
+.step a.more{display:inline-block;margin-top:13px;color:var(--blue);font-size:12px;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card{min-height:150px;display:flex;flex-direction:column}.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-icon{height:34px;width:34px;display:grid;place-items:center;border-radius:9px;background:#22324a;color:#9bc0ff;font-size:16px}.arrow{color:#73839a}
+.card h3{font-size:14px;margin:0 0 4px}.card .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.links a{font-size:11px;color:#9dbfff;background:#202d40;padding:5px 8px;border-radius:6px}
+.tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tool{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px;display:flex;gap:10px;align-items:center}.tool:hover{border-color:#526f98}.tool b{display:block;font-size:12px}.tool small{color:var(--muted);font-size:10px}
+.footer-note{margin-top:32px;padding:14px 16px;border:1px solid #31445b;background:#141d28;border-radius:10px;color:#adbbcd;font-size:11px}
+.hidden{display:none!important}.mobilebar{display:none}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:30px 24px}}
+@media(max-width:700px){.shell{display:block}.sidebar{display:none}.mobilebar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#111821;border-bottom:1px solid var(--line)}.mobilebar b{font-size:13px}.topbar{display:none}.wrap{padding:27px 17px 48px}h1{font-size:28px}.steps,.grid{grid-template-columns:1fr}.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head{align-items:start;gap:8px;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand">API Portal<small>Интеграции и поддержка</small></div>
+<nav class="nav">
+<div class="nav-title">Обзор</div><a class="active" href="#home"><span class="ico">⌂</span>Главная</a>
+<div class="nav-title">Работа с API</div>
+<a href="#api"><span class="ico">⌘</span>API и интеграции</a>
+<a href="#tools"><span class="ico">▣</span>Инструменты</a>
+<div class="nav-title">Поддержка</div>
+<a href="#support"><span class="ico">◉</span>Ошибки и инциденты</a>
+<a href="#faq"><span class="ico">?</span>FAQ и ответы</a>
+<div class="nav-title">Материалы</div>
+<a href="#reports"><span class="ico">▤</span>Отчёты и справочники</a>
+</nav>
+<div class="side-bottom">Макет навигации · версия для обсуждения</div>
+</aside>
+<main id="home">
+<div class="mobilebar"><b>API Portal · Интеграции</b><span>☰</span></div>
+<header class="topbar"><div class="crumb">Портал / Главная</div><div class="top-actions"><span class="badge">UAT + PROD</span><span class="badge">Обновлено: 03.12.2026</span></div></header>
+<div class="wrap">
+<div class="eyebrow">Единый справочник</div>
+<h1>Чем помочь?</h1>
+<p class="lead">Документация API, инструменты и инструкции для подключения и сопровождения провайдеров — в одном месте.</p>
+<label class="search"><span>⌕</span><input id="q" type="search" placeholder="Например: запустить игру, создать бонус, найти ошибку"><kbd>⌘ K</kbd></label>
+<section>
+<div class="section-head"><h2>Начать интеграцию</h2><p>Короткий маршрут от подключения до запуска</p></div>
+<div class="steps">
+<article class="step" data-search="подключение токен api key credentials"><div class="step-num">ШАГ 01</div><h3>Подключить API</h3><p>Получите доступы, сформируйте токен и проверьте адреса среды.</p><a class="more" href="#api">Открыть руководство →</a></article>
+<article class="step" data-search="тесты postman game list start game бонусы"><div class="step-num">ШАГ 02</div><h3>Проверить интеграцию</h3><p>Найдите готовые запросы и пройдите основные сценарии тестирования.</p><a class="more" href="#tools">Открыть инструменты →</a></article>
+<article class="step" data-search="прод production релиз запуск live"><div class="step-num">ШАГ 03</div><h3>Подготовить запуск</h3><p>Сверьте чек-лист, протестируйте ошибки и согласуйте переход в прод.</p><a class="more" href="#support">Чек-лист запуска →</a></article>
+</div>
+</section>
+<section id="api">
+<div class="section-head"><h2>API и интеграции</h2><p>Спецификации сгруппированы по задаче</p></div>
+<div class="grid">
+<article class="card" data-search="b2b api запуск игры ставки win bet refund баланс бонусы"><div class="card-top"><span class="card-icon">⇄</span><span class="arrow">↗</span></div><h3>B2B API</h3><p>Запуск игр, игровые callbacks, транзакции и бонусные методы.</p><div class="links"><a href="./index.html#/b2b">Общие методы</a><a href="./index.html#/mancala">Mancala</a></div></article>
+<article class="card" data-search="provider api callback vendor интеграция"><div class="card-top"><span class="card-icon">⌘</span><span class="arrow">↗</span></div><h3>Provider API</h3><p>Методы и требования для подключения со стороны провайдера.</p><div class="links"><a href="./index.html#/aggr">Общие методы</a><a href="./index.html#/broit">BroIT</a></div></article>
+<article class="card" data-search="winfinity red carat provider api"><div class="card-top"><span class="card-icon">✦</span><span class="arrow">↗</span></div><h3>Winfinity и Red Carat</h3><p>Отдельные особенности методов, запуска и работы с бонусами.</p><div class="links"><a href="./index.html#/winfinity">Открыть раздел</a></div></article>
+<article class="card" data-search="mancala free spins fs бонусы campaign"><div class="card-top"><span class="card-icon">✧</span><span class="arrow">↗</span></div><h3>Mancala и бонусы</h3><p>API Mancala, FS Bonuses, кампании и доступные ставки.</p><div class="links"><a href="./index.html#/mancala-fs">FS Bonuses</a><a href="./index.html#/ref/1506279677">Campaigns</a></div></article>
+<article class="card" id="reports" data-search="reports отчет история ставок bet history round check раунд"><div class="card-top"><span class="card-icon">▤</span><span class="arrow">↗</span></div><h3>Отчёты и сверки</h3><p>Проверка раунда и история ставок для разбора операций.</p><div class="links"><a href="./index.html#/round-check">Round Check</a><a href="./index.html#/bet-history">Bet History</a></div></article>
+<article class="card" data-search="схемы интеграция схема"><div class="card-top"><span class="card-icon">⌁</span><span class="arrow">↗</span></div><h3>Дополнительные API</h3><p>Материалы по проектам и специальным интеграционным сценариям.</p><div class="links"><a href="./index.html#/mancala-prov">Mancala Provider</a><a href="./index.html#/ref/1446707256">Креды B2B</a></div></article>
+</div>
+</section>
+<section id="tools">
+<div class="section-head"><h2>Инструменты</h2><p>Частые действия без поиска по длинному меню</p></div>
+<div class="tools-grid">
+<a class="tool" href="./index.html#/doc-postman" data-search="postman коллекция запросы"><span class="card-icon">▣</span><span><b>Postman</b><small>Коллекция запросов</small></span></a>
+<a class="tool" href="./index.html#/doc-grafana" data-search="grafana traces логи"><span class="card-icon">◷</span><span><b>Grafana</b><small>Трейсы и метрики</small></span></a>
+<a class="tool" href="./index.html#/doc-testops" data-search="testops тестирование checklist"><span class="card-icon">✓</span><span><b>Тестирование</b><small>Чек-листы и сценарии</small></span></a>
+<a class="tool" href="./index.html#/b2b" data-search="jwt token время проверить"><span class="card-icon">⌁</span><span><b>JWT и API</b><small>Справка и проверка</small></span></a>
+</div>
+</section>
+<section id="support">
+<div class="section-head"><h2>Поддержка и поиск ответов</h2><p>Диагностика, инструкции и накопленные решения</p></div>
+<div class="grid">
+<a class="card" href="./index.html#/doc-errors" data-search="ошибки error codes troubleshooting"><div class="card-top"><span class="card-icon">!</span><span class="arrow">↗</span></div><h3>Справочник ошибок</h3><p>Что означает ошибка, где искать причину и что проверить.</p></a>
+<a class="card" href="./index.html#/doc-incidents" data-search="инциденты incident management"><div class="card-top"><span class="card-icon">◉</span><span class="arrow">↗</span></div><h3>Инциденты</h3><p>Порядок разбора, эскалация и необходимые данные.</p></a>
+<a class="card" href="./index.html#/doc-playbooks" data-search="плейбуки playbooks действия"><div class="card-top"><span class="card-icon">≡</span><span class="arrow">↗</span></div><h3>Плейбуки</h3><p>Пошаговые решения повторяющихся ситуаций.</p></a>
+</div>
+</section>
+<section id="faq">
+<div class="section-head"><h2>FAQ</h2><p>Ответы партнёрам и команде</p></div>
+<div class="tools-grid">
+<a class="tool" href="./index.html#/faq" data-search="faq часто задаваемые вопросы"><span class="card-icon">?</span><span><b>Общий FAQ</b><small>Ответы по темам</small></span></a>
+<a class="tool" href="./index.html#/faq-tg" data-search="telegram faq вопросы"><span class="card-icon">➤</span><span><b>FAQ Telegram</b><small>Вопросы из рабочих чатов</small></span></a>
+<a class="tool" href="./index.html#/faq-slack" data-search="slack faq вопросы"><span class="card-icon">#</span><span><b>FAQ Slack</b><small>Ответы команды</small></span></a>
+<a class="tool" href="./index.html#/doc-frc-faq" data-search="frc faq slots platform"><span class="card-icon">▧</span><span><b>FAQ FRC</b><small>Документ партнёрам</small></span></a>
+</div>
+</section>
+<div class="footer-note">Макет структуры: ссылки ведут в существующие разделы портала. Текущая навигация не изменена.</div>
+</div>
+</main></div>
+<script>
+const input=document.getElementById('q');
+input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();document.querySelectorAll('[data-search]').forEach(el=>{el.classList.toggle('hidden',!!q&&!((el.dataset.search+' '+el.innerText).toLowerCase().includes(q)))})});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();input.focus()}});
+</script>
+</body></html>
