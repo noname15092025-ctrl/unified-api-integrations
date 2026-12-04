@@ -1619,6 +1619,10 @@ If new parameters or features appear in the API, we will let you know.`},
   function apiOverview(api) {
     var h = '<h1 class="page">' + esc(api.title) + "</h1>";
     h += '<p class="lead">' + esc(api.subtitle) + "</p>";
+    var src = docSources(api);
+    var sourceHtml = src.length ? sourcesFoot(src, api.sourceLabel) : sourcesFoot(api.docsUrl ? [{ url: api.docsUrl, title: api.docsUrl }] : [], "Исходная документация:");
+    var sourceAtTop = ["aggr", "b2b", "mancala"].indexOf(api.key) >= 0;
+    if (sourceAtTop) h += sourceHtml;
     h += docDownload(api);
 
     if (api.description) {
@@ -1643,8 +1647,7 @@ If new parameters or features appear in the API, we will let you know.`},
     if (api.appendix) h += '<div class="md api-appendix">' + md(api.appendix) + "</div>";
     if (["broit", "mancala-fs", "round-check", "bet-history"].indexOf(api.key) < 0) h += '<div class="note jwt-lifetime"><strong>Срок действия JWT-токена:</strong> примерно 2 часа.</div>';
     if (api.key === "b2b") h += requestTimeTool();
-    var src = docSources(api);
-    return h + (src.length ? sourcesFoot(src, api.sourceLabel) : sourcesFoot(api.docsUrl ? [{ url: api.docsUrl, title: api.docsUrl }] : [], "Исходная документация:"));
+    return h + (sourceAtTop ? "" : sourceHtml);
   }
 
   function kv(k, v) {
