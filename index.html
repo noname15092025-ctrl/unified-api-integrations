@@ -1621,7 +1621,7 @@ If new parameters or features appear in the API, we will let you know.`},
     h += '<p class="lead">' + esc(api.subtitle) + "</p>";
     var src = docSources(api);
     var sourceHtml = src.length ? sourcesFoot(src, api.sourceLabel) : sourcesFoot(api.docsUrl ? [{ url: api.docsUrl, title: api.docsUrl }] : [], "Исходная документация:");
-    var sourceAtTop = ["aggr", "b2b", "mancala"].indexOf(api.key) >= 0;
+    var sourceAtTop = api.key === "mancala";
     if (sourceAtTop) h += sourceHtml;
     h += docDownload(api);
 
