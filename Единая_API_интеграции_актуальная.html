@@ -732,13 +732,12 @@ body.editing .has-ru { text-decoration: none; }
     <button class="tab" data-tab="bet-history">Bet History<span class="cnt">1</span></button>
     <button class="tab" data-tab="broit">BroIT Provider API<span class="cnt">13</span></button>
     <div class="winfinity-nav-group" id="winfinity-nav-group"><button class="tab" data-tab="winfinity">Winfinity &amp; Red Carat Provider API<span class="winfinity-nav-chev" aria-hidden="true">▼</span><span class="cnt">0</span></button><div class="winfinity-nav-menu" id="winfinity-nav-menu"><button class="tab" type="button" id="winfinity-process-link">Процесс интеграции B2B (Red Carat/Winfinity B2B REV INT SW)</button></div></div>
-    <button class="tab" data-tab="doc-backoffice">Back Office<span class="cnt">0</span></button>
+    <div class="bo-nav-group" id="bo-nav-group"><button class="tab" data-tab="doc-backoffice">Back Office<span class="bo-nav-chev" aria-hidden="true">▼</span><span class="cnt">0</span></button><div class="bo-nav-menu" id="bo-nav-menu"><button class="tab" data-tab="doc-ggr">GGR-отчёты<span class="cnt">0</span></button></div></div>
     <button class="tab" data-tab="doc-incidents">Incident Management<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-postman">Postman<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-testops">TestOps<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-playbooks">Плейбуки<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-grafana">Графана<span class="cnt">0</span></button>
-    <button class="tab" data-tab="doc-ggr">GGR-отчёты<span class="cnt">0</span></button>
     <div class="faq-nav-group open" id="faq-nav-group">
       <button class="faq-nav-toggle" id="faq-nav-toggle" type="button" aria-expanded="true" aria-controls="faq-nav-menu"><span class="faq-nav-chev" aria-hidden="true">▼</span><span>FAQ общий</span><span class="cnt" id="faq-nav-count">0</span></button>
       <div class="faq-nav-menu" id="faq-nav-menu">
@@ -4290,6 +4289,8 @@ If new parameters or features appear in the API, we will let you know.`},
     if (winfinityNavGroup) winfinityNavGroup.classList.toggle("open", S.tab === "winfinity");
     var winfinityProcessLink = document.getElementById("winfinity-process-link");
     if (winfinityProcessLink) winfinityProcessLink.classList.toggle("active", S.tab === "winfinity" && S.doc === "process");
+    var boNavGroup = document.getElementById("bo-nav-group");
+    if (boNavGroup) boNavGroup.classList.toggle("open", S.tab === "doc-backoffice" || S.tab === "doc-ggr");
     var mancalaNavGroup = document.getElementById("mancala-nav-group");
     if (mancalaNavGroup) mancalaNavGroup.classList.toggle("open", S.tab === "mancala");
     var mancalaProcessLink = document.getElementById("mancala-process-link");
@@ -4912,6 +4913,12 @@ If new parameters or features appear in the API, we will let you know.`},
 .main > .tabs .winfinity-nav-menu { display:none; flex-direction:column; gap:2px; padding:3px 0 4px 10px; }
 .main > .tabs .winfinity-nav-group.open .winfinity-nav-menu { display:flex; }
 .main > .tabs .winfinity-nav-menu .tab { width:100%; min-width:0; padding:7px 10px; font-size:12px; line-height:1.35; }
+.main > .tabs .bo-nav-group { display:flex; flex-direction:column; flex:0 0 auto; }
+.main > .tabs .bo-nav-chev { margin-left:auto; font-size:9px; transition:transform .15s ease; }
+.main > .tabs .bo-nav-group:not(.open) .bo-nav-chev { transform:rotate(-90deg); }
+.main > .tabs .bo-nav-menu { display:none; flex-direction:column; gap:2px; padding:3px 0 4px 10px; }
+.main > .tabs .bo-nav-group.open .bo-nav-menu { display:flex; }
+.main > .tabs .bo-nav-menu .tab { width:100%; min-width:0; padding:7px 10px; font-size:12px; line-height:1.35; }
 .main > .tabs .mancala-nav-group { display:flex; flex-direction:column; flex:0 0 auto; }
 .main > .tabs .mancala-nav-chev { margin-left:auto; font-size:9px; transition:transform .15s ease; }
 .main > .tabs .mancala-nav-group:not(.open) .mancala-nav-chev { transform:rotate(-90deg); }
