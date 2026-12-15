@@ -354,7 +354,6 @@ details.sch > summary::-webkit-details-marker { display: none; }
 .faq-nav-toggle.active { border-bottom-color: var(--accent); }
 .faq-nav-toggle .cnt { display: inline-block; font-size: 10px; font-weight: 600; color: var(--muted); background: var(--line-2); border-radius: 20px; padding: 1px 5px; }
 .faq-nav-chev { font-size: 9px; transition: transform .15s ease; }
-.faq-nav-group:not(.open) .faq-nav-chev { transform: rotate(-90deg); }
 .faq-nav-menu { display: none; position: absolute; top: calc(100% - 1px); right: 0; z-index: 90; width: 265px; max-width: calc(100vw - 20px); padding: 6px; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 0 0 10px 10px; box-shadow: var(--shadow); }
 .faq-nav-group.open .faq-nav-menu { display: flex; }
 .faq-nav-menu .tab { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 9px 10px; border: 0; border-radius: 7px; text-align: left; font-size: 13px; white-space: normal; }
@@ -725,21 +724,21 @@ body.editing .has-ru { text-decoration: none; }
     <button class="tab active" data-tab="b2b">B2B API<span class="cnt">22</span></button>
     <button class="tab" data-tab="aggr">Provider API<span class="cnt">23</span></button>
     <button class="tab" data-tab="ref/1506279677">Bonus Campaign<span class="cnt">0</span></button>
-    <div class="mancala-nav-group" id="mancala-nav-group"><button class="tab" data-tab="mancala">Mancala B2B API<span class="mancala-nav-chev" aria-hidden="true">▼</span><span class="cnt">22</span></button><div class="mancala-nav-menu" id="mancala-nav-menu"><button class="tab" type="button" id="mancala-process-link">Процесс интеграции B2B (Mancala B2B REV INT SW)</button></div></div>
+    <div class="mancala-nav-group" id="mancala-nav-group"><button class="tab nav-fold-head" data-tab="mancala" aria-expanded="false" aria-controls="mancala-nav-menu">Mancala B2B API<span class="mancala-nav-chev nav-fold-chev" aria-hidden="true">▼</span><span class="cnt">22</span></button><div class="mancala-nav-menu" id="mancala-nav-menu"><button class="tab" type="button" id="mancala-process-link">Процесс интеграции B2B (Mancala B2B REV INT SW)</button></div></div>
     <button class="tab" data-tab="mancala-fs">Mancala FS Bonuses<span class="cnt">4</span></button>
     <button class="tab" data-tab="mancala-prov">Mancala Provider API<span class="cnt">0</span></button>
     <button class="tab" data-tab="round-check">Round Check (JSON)<span class="cnt">1</span></button>
     <button class="tab" data-tab="bet-history">Bet History<span class="cnt">1</span></button>
     <button class="tab" data-tab="broit">BroIT Provider API<span class="cnt">13</span></button>
-    <div class="winfinity-nav-group" id="winfinity-nav-group"><button class="tab" data-tab="winfinity">Winfinity &amp; Red Carat Provider API<span class="winfinity-nav-chev" aria-hidden="true">▼</span><span class="cnt">0</span></button><div class="winfinity-nav-menu" id="winfinity-nav-menu"><button class="tab" type="button" id="winfinity-process-link">Процесс интеграции B2B (Red Carat/Winfinity B2B REV INT SW)</button></div></div>
-    <div class="bo-nav-group" id="bo-nav-group"><button class="tab" data-tab="doc-backoffice">Back Office<span class="bo-nav-chev" aria-hidden="true">▼</span><span class="cnt">0</span></button><div class="bo-nav-menu" id="bo-nav-menu"><button class="tab" data-tab="doc-ggr">GGR-отчёты<span class="cnt">0</span></button></div></div>
+    <div class="winfinity-nav-group" id="winfinity-nav-group"><button class="tab nav-fold-head" data-tab="winfinity" aria-expanded="false" aria-controls="winfinity-nav-menu">Winfinity &amp; Red Carat Provider API<span class="winfinity-nav-chev nav-fold-chev" aria-hidden="true">▼</span><span class="cnt">0</span></button><div class="winfinity-nav-menu" id="winfinity-nav-menu"><button class="tab" type="button" id="winfinity-process-link">Процесс интеграции B2B (Red Carat/Winfinity B2B REV INT SW)</button></div></div>
+    <div class="bo-nav-group" id="bo-nav-group"><button class="tab nav-fold-head" data-tab="doc-backoffice" aria-expanded="false" aria-controls="bo-nav-menu">Back Office<span class="bo-nav-chev nav-fold-chev" aria-hidden="true">▼</span><span class="cnt">0</span></button><div class="bo-nav-menu" id="bo-nav-menu"><button class="tab" data-tab="doc-ggr">GGR-отчёты<span class="cnt">0</span></button></div></div>
     <button class="tab" data-tab="doc-incidents">Incident Management<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-postman">Postman<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-testops">TestOps<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-playbooks">Плейбуки<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-grafana">Графана<span class="cnt">0</span></button>
-    <div class="faq-nav-group open" id="faq-nav-group">
-      <button class="faq-nav-toggle" id="faq-nav-toggle" type="button" aria-expanded="true" aria-controls="faq-nav-menu"><span class="faq-nav-chev" aria-hidden="true">▼</span><span>FAQ общий</span><span class="cnt" id="faq-nav-count">0</span></button>
+    <div class="faq-nav-group" id="faq-nav-group">
+      <button class="faq-nav-toggle nav-fold-head" id="faq-nav-toggle" type="button" aria-expanded="false" aria-controls="faq-nav-menu"><span>FAQ общий</span><span class="faq-nav-chev nav-fold-chev" aria-hidden="true">▼</span><span class="cnt" id="faq-nav-count">0</span></button>
       <div class="faq-nav-menu" id="faq-nav-menu">
         <button class="tab" data-tab="faq-all">Все вопросы<span class="cnt">0</span></button>
         <button class="tab" data-tab="doc-frc-faq">FAQ FRC — Slots Platform<span class="cnt">0</span></button>
@@ -4386,14 +4385,10 @@ If new parameters or features appear in the API, we will let you know.`},
     document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
       t.classList.toggle("active", t.dataset.tab === (S.ref ? "ref/" + S.ref : S.tab));
     });
-    var winfinityNavGroup = document.getElementById("winfinity-nav-group");
-    if (winfinityNavGroup) winfinityNavGroup.classList.toggle("open", S.tab === "winfinity");
     var winfinityProcessLink = document.getElementById("winfinity-process-link");
     if (winfinityProcessLink) winfinityProcessLink.classList.toggle("active", S.tab === "winfinity" && S.doc === "process");
     var boNavGroup = document.getElementById("bo-nav-group");
-    if (boNavGroup) boNavGroup.classList.toggle("open", S.tab === "doc-backoffice" || S.tab === "doc-ggr");
-    var mancalaNavGroup = document.getElementById("mancala-nav-group");
-    if (mancalaNavGroup) mancalaNavGroup.classList.toggle("open", S.tab === "mancala");
+    if (boNavGroup && S.tab === "doc-ggr") boNavGroup.querySelector(".nav-fold-head").classList.add("active");
     var mancalaProcessLink = document.getElementById("mancala-process-link");
     if (mancalaProcessLink) mancalaProcessLink.classList.toggle("active", S.tab === "mancala" && S.doc === "process");
     var faqGroup = document.getElementById("faq-nav-group");
@@ -4825,17 +4820,23 @@ If new parameters or features appear in the API, we will let you know.`},
     if (winfinityProcessLink) winfinityProcessLink.addEventListener("click", function () { S.of = ""; nav("#/winfinity/process"); });
     var mancalaProcessLink = document.getElementById("mancala-process-link");
     if (mancalaProcessLink) mancalaProcessLink.addEventListener("click", function () { S.of = ""; nav("#/mancala/process"); });
-    var faqNavToggle = document.getElementById("faq-nav-toggle");
-    if (faqNavToggle) faqNavToggle.addEventListener("click", function () {
-      var group = document.getElementById("faq-nav-group");
-      var open = group.classList.toggle("open");
-      faqNavToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    /* группы меню раскрываются только по нажатию: заголовок открывает раздел и список, стрелка — только список */
+    var foldHeads = document.querySelectorAll(".tabs .nav-fold-head");
+    function foldSet(head, open) {
+      head.parentNode.classList.toggle("open", open);
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    foldHeads.forEach(function (head) {
+      head.addEventListener("click", function (e) {
+        var open = head.parentNode.classList.contains("open");
+        var onlyList = !head.dataset.tab || e.target.closest(".nav-fold-chev") || location.hash === "#/" + head.dataset.tab;
+        foldSet(head, onlyList ? !open : true);
+        if (head.dataset.tab && e.target.closest(".nav-fold-chev")) e.stopImmediatePropagation();
+      });
     });
     document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
       t.addEventListener("click", function () {
         S.of = S.fq = S.tq = S.sq = "";
-        var faqGroup = t.closest("#faq-nav-group");
-        if (faqGroup) { faqGroup.classList.remove("open"); var faqToggle = document.getElementById("faq-nav-toggle"); if (faqToggle) faqToggle.setAttribute("aria-expanded", "false"); }
         nav(t.dataset.tab === "faq" ? "#/faq" : "#/" + t.dataset.tab);
       });
     });
@@ -4999,7 +5000,7 @@ If new parameters or features appear in the API, we will let you know.`},
 
 /* FAQ submenu is an inline accordion in the left navigation. A popover was clipped by the scrolling sidebar. */
 .main > .tabs .faq-nav-group { width: 100%; align-self: stretch; flex: 0 0 auto; border-top: 1px solid var(--line-2); margin-top: 4px; padding-top: 3px; }
-.main > .tabs .faq-nav-toggle { display: flex; width: 100%; height: auto; min-height: 36px; justify-content: flex-start; padding: 8px 10px; border: 0; border-radius: 7px; text-align: left; color: var(--ink-2); }
+.main > .tabs .faq-nav-toggle { width: 100%; height: auto; min-height: 36px; justify-content: flex-start; padding: 8px 10px; border: 0; border-radius: 7px; text-align: left; color: var(--ink-2); }
 .main > .tabs .faq-nav-toggle:hover, .main > .tabs .faq-nav-toggle.active { background: var(--line-2); color: var(--ink); }
 .main > .tabs .faq-nav-toggle .cnt { margin-left: auto; }
 .main > .tabs .faq-nav-menu { position: static; width: auto; max-width: none; padding: 3px 0 4px 10px; gap: 2px; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible; }
@@ -5008,21 +5009,20 @@ If new parameters or features appear in the API, we will let you know.`},
   .main > .tabs .faq-nav-group { flex: 1 0 100%; }
   .main > .tabs .faq-nav-menu { width: 100%; }
 }
+/* Заголовки раскрывающихся групп: стрелка справа перед счётчиком, одинаковая у всех; ▼ свёрнуто, ▲ раскрыто */
+.main > .tabs .nav-fold-head { display:grid; grid-template-columns:minmax(0,1fr) 10px 34px; align-items:center; gap:4px; width:100%; text-align:left; }
+.main > .tabs .nav-fold-head .cnt { justify-self:end; margin-left:0; }
+.main > .tabs .nav-fold-chev { justify-self:center; margin:0; font-size:9px; line-height:1; transition:transform .15s ease; }
+.main > .tabs .open > .nav-fold-head .nav-fold-chev { transform:rotate(180deg); }
 .main > .tabs .winfinity-nav-group { display:flex; flex-direction:column; flex:0 0 auto; }
-.main > .tabs .winfinity-nav-chev { margin-left:auto; font-size:9px; transition:transform .15s ease; }
-.main > .tabs .winfinity-nav-group:not(.open) .winfinity-nav-chev { transform:rotate(-90deg); }
 .main > .tabs .winfinity-nav-menu { display:none; flex-direction:column; gap:2px; padding:3px 0 4px 10px; }
 .main > .tabs .winfinity-nav-group.open .winfinity-nav-menu { display:flex; }
 .main > .tabs .winfinity-nav-menu .tab { width:100%; min-width:0; padding:7px 10px; font-size:12px; line-height:1.35; }
 .main > .tabs .bo-nav-group { display:flex; flex-direction:column; flex:0 0 auto; }
-.main > .tabs .bo-nav-chev { margin-left:auto; font-size:9px; transition:transform .15s ease; }
-.main > .tabs .bo-nav-group:not(.open) .bo-nav-chev { transform:rotate(-90deg); }
 .main > .tabs .bo-nav-menu { display:none; flex-direction:column; gap:2px; padding:3px 0 4px 10px; }
 .main > .tabs .bo-nav-group.open .bo-nav-menu { display:flex; }
 .main > .tabs .bo-nav-menu .tab { width:100%; min-width:0; padding:7px 10px; font-size:12px; line-height:1.35; }
 .main > .tabs .mancala-nav-group { display:flex; flex-direction:column; flex:0 0 auto; }
-.main > .tabs .mancala-nav-chev { margin-left:auto; font-size:9px; transition:transform .15s ease; }
-.main > .tabs .mancala-nav-group:not(.open) .mancala-nav-chev { transform:rotate(-90deg); }
 .main > .tabs .mancala-nav-menu { display:none; flex-direction:column; gap:2px; padding:3px 0 4px 10px; }
 .main > .tabs .mancala-nav-group.open .mancala-nav-menu { display:flex; }
 .main > .tabs .mancala-nav-menu .tab { width:100%; min-width:0; padding:7px 10px; font-size:12px; line-height:1.35; }
