@@ -1721,7 +1721,7 @@ If new parameters or features appear in the API, we will let you know.`},
     var h = '<h1 class="page">' + esc(api.title) + "</h1>";
     h += '<p class="lead">' + esc(api.subtitle) + "</p>";
     var src = docSources(api);
-    var sourceHtml = src.length ? sourcesFoot(src, api.sourceLabel) : sourcesFoot((api.docsUrl ? [{ url: api.docsUrl, title: api.docsUrl }] : []).concat(api.key === "aggr" ? [{ url: "https://broit.atlassian.net/wiki/spaces/PINF/pages/378372274/API+AGG", title: "Confluence: API AGG" }] : []), "Исходная документация:");
+    var sourceHtml = src.length ? sourcesFoot(src, api.sourceLabel) : sourcesFoot(api.docsUrl ? [{ url: api.docsUrl, title: api.docsUrl }] : [], "Исходная документация:");
     var sourceAtTop = ["aggr", "b2b", "mancala"].indexOf(api.key) >= 0;
     if (sourceAtTop) h += sourceHtml.replace('<div class="doc-sources">', '<div class="doc-sources api-source-top">');
     h += docDownload(api);
