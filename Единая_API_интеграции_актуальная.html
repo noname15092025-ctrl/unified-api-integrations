@@ -1052,7 +1052,12 @@ If new parameters or features appear in the API, we will let you know.`},
     return '<div class="vendor-doc">' + h.replace(/href="~W\//g, 'target="_blank" rel="noopener" href="https://broit.atlassian.net/wiki/')
       .replace(/<table>([\s\S]*?)<\/table>/g, function (_, t) {
         var wrap = '<div class="vt-wrap" tabindex="0"><table>' + t + "</table></div>";
-        if ((t.match(/<tr>/g) || []).length < 10) return wrap;
+        if ((t.match(/<tr>/g) || []).length < 10) {
+          /* маленькая таблица статусов — цветные метки в одну строку */
+          return '<div class="vt-legend">' + (t.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(function (c) {
+            return '<span class="vt-chip ' + ((c.match(/class="([\w-]+)"/) || [])[1] || "") + '">' + c.replace(/<[^>]+>/g, "").trim() + "</span>";
+          }).join("") + "</div>";
+        }
         return '<div class="vt-box"><div class="vt-bar"><input type="search" class="vt-filter" placeholder="Найти провайдера…" aria-label="Найти провайдера">' +
           '<span class="vt-count"></span><span class="vt-hint">Клик по строке закрепляет подсветку · таблицу можно тянуть мышью</span>' +
           '<button type="button" data-vt="left" aria-label="Листать влево">←</button><button type="button" data-vt="right" aria-label="Листать вправо">→</button>' +
@@ -5032,6 +5037,10 @@ If new parameters or features appear in the API, we will let you know.`},
 .vt-wrap p { margin:0; } .vt-wrap ul { margin:0; padding-left:18px; text-align:left; }
 .vt-wrap tr > .vt-fffae6.vt-fffae6 { background:#fffae6 !important; color:#172b4d; } .vt-wrap tr > .vt-e3fcef.vt-e3fcef.vt-e3fcef { background:#e3fcef !important; color:#172b4d; }
 .vt-red { color:#d9480f; }
+.vt-legend { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 18px; }
+.vt-chip { padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:var(--panel-2); color:var(--ink); font-size:13px; font-weight:600; line-height:1.4; }
+.vt-chip.vt-e3fcef { background:#e3fcef; border-color:#abf5d1; color:#006644; } .vt-chip.vt-fffae6 { background:#fffae6; border-color:#ffe380; color:#7a4b00; }
+:root[data-theme="dark"] .vt-chip.vt-e3fcef { background:#123d2c; border-color:#1f6b4c; color:#7ee2b8; } :root[data-theme="dark"] .vt-chip.vt-fffae6 { background:#453510; border-color:#7a5c17; color:#f5cd47; }
 .vt-box { margin:14px 0; } .vt-box .vt-wrap { margin:0; cursor:grab; } .vt-box .vt-wrap.vt-drag { cursor:grabbing; user-select:none; }
 .vt-box tr[hidden] { display:none; }
 .vt-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; }
