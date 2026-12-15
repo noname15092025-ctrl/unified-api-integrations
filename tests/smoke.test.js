@@ -419,7 +419,7 @@ async function searchTitles(page, q) {
       const h = [...document.querySelectorAll("#content h2")].find((x) => /Что запросить у B2B/.test(x.textContent));
       const els = [];
       for (let n = h.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) els.push(n);
-      const tail = els.slice(-2).map((e) => e.textContent).join(" ");
+      const tail = els.slice(-3).map((e) => e.textContent).join(" ");
       return { tail, h3: els.filter((e) => e.tagName === "H3").length,
         codeMancala: els.some((e) => e.querySelector("pre.code") && /MancalaDjangoMock/.test(e.textContent)) };
     });
