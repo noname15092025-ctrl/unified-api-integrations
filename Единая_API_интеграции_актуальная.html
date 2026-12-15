@@ -1050,8 +1050,77 @@ If new parameters or features appear in the API, we will let you know.`},
   function vendorTable(id) {
     var h = (window.VENDOR_HTML || {})[id]; if (!h) return "";
     return '<div class="vendor-doc">' + h.replace(/href="~W\//g, 'target="_blank" rel="noopener" href="https://broit.atlassian.net/wiki/')
-      .replace(/<table>/g, '<div class="vt-wrap" tabindex="0"><table>').replace(/<\/table>/g, "</table></div>") + "</div>";
+      .replace(/<table>([\s\S]*?)<\/table>/g, function (_, t) {
+        var wrap = '<div class="vt-wrap" tabindex="0"><table>' + t + "</table></div>";
+        if ((t.match(/<tr>/g) || []).length < 10) return wrap;
+        return '<div class="vt-box"><div class="vt-bar"><input type="search" class="vt-filter" placeholder="Найти провайдера…" aria-label="Найти провайдера">' +
+          '<span class="vt-count"></span><span class="vt-hint">Клик по строке закрепляет подсветку · таблицу можно тянуть мышью</span>' +
+          '<button type="button" data-vt="left" aria-label="Листать влево">←</button><button type="button" data-vt="right" aria-label="Листать вправо">→</button>' +
+          '<button type="button" data-vt="full">На весь экран</button></div>' + wrap + "</div>";
+      }) + "</div>";
   }
+  function initVendorTables() {
+    var drag = null, dragged = false;
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      var btn = e.target.closest("[data-vt]");
+      if (btn) {
+        var box = btn.closest(".vt-box"), w = box.querySelector(".vt-wrap"), act = btn.dataset.vt;
+        if (act === "full") {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (box.requestFullscreen) box.requestFullscreen();
+        } else {
+          var first = w.querySelector("th"), step = Math.max(160, (w.clientWidth - (first ? first.offsetWidth : 0)) * 0.8);
+          w.scrollBy({ left: act === "left" ? -step : step, behavior: "smooth" });
+        }
+        return;
+      }
+      if (dragged) { dragged = false; return; }
+      if (e.target.closest("a, summary, button, input")) return;
+      var tr = e.target.closest(".vt-box tr");
+      if (!tr || !tr.previousElementSibling) return;
+      var on = !tr.classList.contains("vt-on");
+      Array.prototype.forEach.call(tr.parentNode.querySelectorAll(".vt-on"), function (x) { x.classList.remove("vt-on"); });
+      tr.classList.toggle("vt-on", on);
+    });
+    document.addEventListener("input", function (e) {
+      if (!e.target.classList || !e.target.classList.contains("vt-filter")) return;
+      var box = e.target.closest(".vt-box"), q = e.target.value.trim().toLowerCase(), n = 0;
+      Array.prototype.forEach.call(box.querySelectorAll("tr"), function (tr, i) {
+        if (!i) return;
+        var ok = tr.cells[0].textContent.toLowerCase().indexOf(q) >= 0;
+        tr.hidden = !ok; if (ok) n++;
+      });
+      box.querySelector(".vt-count").textContent = q ? "Найдено: " + n : "";
+      box.querySelector(".vt-wrap").scrollTop = 0;
+    });
+    document.addEventListener("fullscreenchange", function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-vt="full"]'), function (b) {
+        b.textContent = document.fullscreenElement === b.closest(".vt-box") ? "Свернуть" : "На весь экран";
+      });
+    });
+    document.addEventListener("mousedown", function (e) {
+      dragged = false;
+      if (e.button || !e.target.closest) return;
+      var w = e.target.closest(".vt-box .vt-wrap");
+      if (!w || e.target.closest("a, summary")) return;
+      var r = w.getBoundingClientRect();
+      if (e.clientX > r.left + w.clientWidth || e.clientY > r.top + w.clientHeight) return; /* полосы прокрутки */
+      drag = { w: w, x: e.clientX, y: e.clientY, l: w.scrollLeft, t: w.scrollTop };
+    });
+    document.addEventListener("mousemove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!dragged && Math.abs(dx) + Math.abs(dy) < 6) return;
+      dragged = true; drag.w.classList.add("vt-drag"); e.preventDefault();
+      drag.w.scrollLeft = drag.l - dx; drag.w.scrollTop = drag.t - dy;
+    });
+    document.addEventListener("mouseup", function () {
+      if (drag) drag.w.classList.remove("vt-drag");
+      drag = null;
+    });
+  }
+  initVendorTables();
   function md(src) {
     if (!src) return "";
     var lines = String(src).replace(/\r\n?/g, "\n").split("\n");
@@ -4956,13 +5025,25 @@ If new parameters or features appear in the API, we will let you know.`},
 .integration-process a {overflow-wrap:anywhere;word-break:break-word}
 .vt-wrap { max-width:100%; max-height:80vh; overflow:auto; margin:14px 0; border:1px solid var(--line); border-radius:10px; }
 .vt-wrap table { display:table !important; width:max-content !important; max-width:none !important; min-width:0; margin:0 !important; border:0 !important; border-radius:0 !important; overflow:visible !important; box-shadow:none !important; border-collapse:separate; border-spacing:0; }
-.vt-wrap th, .vt-wrap td { max-width:190px; min-width:70px; padding:7px 10px; text-align:center; vertical-align:top; background:var(--panel); border-right:1px solid var(--line); border-bottom:1px solid var(--line); overflow-wrap:anywhere; text-transform:none; letter-spacing:0; }
+.vt-wrap th, .vt-wrap td { max-width:132px; min-width:58px; padding:6px 8px; font-size:12.5px; line-height:1.4; text-align:center; vertical-align:top; background:var(--panel); border-right:1px solid var(--line); border-bottom:1px solid var(--line); overflow-wrap:anywhere; text-transform:none; letter-spacing:0; }
 .vt-wrap tr:first-child > th { position:sticky; top:0; z-index:2; background:var(--panel-2) !important; overflow-wrap:break-word; }
-.vt-wrap tr > :first-child { position:sticky; left:0; z-index:1; background-color:var(--panel) !important; background-image:none !important; text-align:left; min-width:170px; }
+.vt-wrap tr > :first-child { position:sticky; left:0; z-index:1; background-color:var(--panel) !important; background-image:none !important; text-align:left; min-width:150px; max-width:170px; }
 .vt-wrap tr:first-child > th:first-child { z-index:3; }
 .vt-wrap p { margin:0; } .vt-wrap ul { margin:0; padding-left:18px; text-align:left; }
 .vt-wrap tr > .vt-fffae6.vt-fffae6 { background:#fffae6 !important; color:#172b4d; } .vt-wrap tr > .vt-e3fcef.vt-e3fcef.vt-e3fcef { background:#e3fcef !important; color:#172b4d; }
 .vt-red { color:#d9480f; }
+.vt-box { margin:14px 0; } .vt-box .vt-wrap { margin:0; cursor:grab; } .vt-box .vt-wrap.vt-drag { cursor:grabbing; user-select:none; }
+.vt-box tr[hidden] { display:none; }
+.vt-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; }
+.vt-bar input { flex:0 1 240px; min-width:150px; padding:8px 11px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--ink); font:inherit; font-size:13px; }
+.vt-bar button { padding:8px 13px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
+.vt-bar button:hover { border-color:var(--accent); }
+.vt-hint { margin-right:auto; color:var(--muted); font-size:12px; } .vt-count { font-size:12.5px; white-space:nowrap; }
+.vt-box tr.vt-on > td.vt-fffae6, .vt-box tr.vt-on > td, .vt-box tr.vt-on > td:first-child { background:#cfe0ff !important; border-top:1px solid #3b6fe0; border-bottom-color:#3b6fe0; }
+:root[data-theme="dark"] .vt-box tr.vt-on > td.vt-fffae6, :root[data-theme="dark"] .vt-box tr.vt-on > td, :root[data-theme="dark"] .vt-box tr.vt-on > td:first-child { background:#27457f !important; color:#fff; border-top-color:#6b9bff; border-bottom-color:#6b9bff; }
+:root[data-theme="dark"] .vt-box tr.vt-on a { color:#b9d0ff; }
+.vt-box:fullscreen { display:flex; flex-direction:column; margin:0; padding:14px; background:var(--bg); color:var(--ink); }
+.vt-box:fullscreen .vt-wrap { flex:1; min-height:0; max-height:none; }
 .vt-wrap .vt-fffae6 a { color:#0b5cad; }
 .integration-process table {display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;table-layout:auto}
 .integration-process th,.integration-process td {min-width:220px;padding:10px 12px;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
