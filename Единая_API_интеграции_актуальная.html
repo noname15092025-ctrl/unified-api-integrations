@@ -2737,6 +2737,42 @@ If new parameters or features appear in the API, we will let you know.`},
     });
     hideRuTip();
   }
+  /* EN на страницах API: подписи портала и названия методов тоже на английском */
+  var UI_EN = { "Заголовки": "Headers", "Заголовок": "Header", "Параметры": "Parameters", "Имя": "Name", "Где": "In", "Обяз.": "Req.", "Тип": "Type", "Описание": "Description", "да": "yes", "нет": "no",
+    "Тело запроса": "Request body", "Тело запроса (обязательно)": "Request body (required)", "Структура": "Schema", "Пример тела запроса": "Request body example", "Пример запроса": "Request example",
+    "Ответы": "Responses", "Ошибки": "Errors", "Копировать": "Copy", "🔗 Ссылка": "🔗 Link", "🧪 Проверить свой запрос к этому эндпоинту →": "🧪 Check your request to this endpoint →",
+    "вариант 1": "option 1", "вариант 2": "option 2", "вариант 3": "option 3", "Исходная документация:": "Source documentation:", "Источник:": "Source:" };
+  var enSwaps = [];
+  function isApiPage() { return !!APIS[S.tab] && !S.doc; }
+  function markEnglish() {
+    if (!isApiPage()) return;
+    var api = APIS[S.tab], map = {}, tmp = document.createElement("div"), k;
+    function plain(html) { tmp.innerHTML = html; return tmp.textContent.replace(/\s+/g, " ").trim(); }
+    Object.keys(api.operations).forEach(function (u) { var sm = api.operations[u].summary; if (sm) map[plain(displaySummary(sm))] = sm; });
+    for (k in UI_EN) map[k] = UI_EN[k];
+    [mainEl, sideEl].forEach(function (root) {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) {
+        var t = n.data.replace(/\s+/g, " ").trim();
+        if (!t || !Object.prototype.hasOwnProperty.call(map, t) || map[t] === t || n.parentElement.closest("pre")) continue;
+        enSwaps.push({ n: n, t: n.data });
+        n.data = n.data.replace(n.data.trim(), function () { return map[t]; });
+      }
+    });
+  }
+  function enRestore() { enSwaps.forEach(function (x) { x.n.data = x.t; }); enSwaps = []; }
+  /* переключатель выключен там, где второго языка нет: перевод есть меньше чем у десятой части текста */
+  function langSync() {
+    var b = document.getElementById("lang-toggle"), on = isApiPage();
+    if (!on) {
+      var part = 0, all = mainEl.textContent.replace(/\s+/g, " ").length || 1;
+      if (LANG === "ru") ruSwaps.forEach(function (x) { if (mainEl.contains(x.b)) part += x.b.textContent.length; });
+      else Array.prototype.forEach.call(mainEl.querySelectorAll("p,li,td,th,summary,h1,h2,h3,h4,a,span,div"), function (e) { if (e.children.length < 6 && RU[ruText(e).replace(/\s+/g, " ").trim()]) part += e.textContent.length; });
+      on = part / all > 0.1;
+    }
+    b.disabled = !on;
+    b.title = on ? "Язык описаний" : "Эта страница есть только на одном языке";
+  }
   function initLang() {
     var b = document.getElementById("lang-toggle");
     function sync() {
@@ -2747,12 +2783,13 @@ If new parameters or features appear in the API, we will let you know.`},
       LANG = LANG === "ru" ? "en" : "ru";
       try { localStorage.setItem("portal-lang", LANG); } catch (e) {}
       sync();
-      if (LANG === "ru") { markTranslations(); addWbr(); } else ruRestore();
+      if (LANG === "ru") { enRestore(); markTranslations(); addWbr(); } else { ruRestore(); markEnglish(); }
     });
     sync();
   }
   function markTranslations(roots) {
-    if (LANG !== "ru" || editMode) return;
+    if (editMode) return;
+    if (LANG !== "ru") { markEnglish(); return; }
     (roots || [mainEl, sideEl]).forEach(function (root) {
       var seen = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
       var nodes = [];
@@ -4554,9 +4591,11 @@ If new parameters or features appear in the API, we will let you know.`},
     }
     applyEdit();
     ruSwaps = [];
+    enSwaps = [];
     quickTrack();
     decorateQa();
     markTranslations();
+    langSync();
     addWbr();
     hideRuTip();
     bindDynamic();
@@ -4940,7 +4979,7 @@ If new parameters or features appear in the API, we will let you know.`},
   }
   function saveEdit(){var snap=mainEl.cloneNode(true);Array.prototype.forEach.call(snap.querySelectorAll(".fav-btn,.quick"),function(x){x.remove();});EDITS[editRoute()]=snap.innerHTML;try{localStorage.setItem(EDIT_KEY,JSON.stringify(EDITS));document.getElementById("edit-status").textContent="Сохранено в этом браузере. Для передачи обновлений скачайте HTML.";}catch(e){document.getElementById("edit-status").textContent="Локальное сохранение недоступно. Скачайте HTML-файл.";}}
   function initEditor(){var t=document.getElementById("edit-page"),b=document.getElementById("save-page"),d=document.getElementById("download-portal"),st=document.getElementById("edit-status");
-    t.addEventListener("click",function(){editMode=!editMode;if(editMode)ruRestore();else markTranslations();mainEl.contentEditable=editMode?"true":"false";document.body.classList.toggle("editing",editMode);t.textContent=editMode?"Завершить редактирование":"Редактировать";b.disabled=!editMode;});
+    t.addEventListener("click",function(){editMode=!editMode;if(editMode){ruRestore();enRestore();}else markTranslations();mainEl.contentEditable=editMode?"true":"false";document.body.classList.toggle("editing",editMode);t.textContent=editMode?"Завершить редактирование":"Редактировать";b.disabled=!editMode;});
     mainEl.addEventListener("input",function(){if(editMode)st.textContent="Есть несохранённые изменения. Нажмите «Сохранить» или скачайте HTML.";});b.addEventListener("click",saveEdit);
     d.addEventListener("click",function(){if(editMode)saveEdit();var c=document.documentElement.cloneNode(true);c.removeAttribute("data-theme");c.querySelector("#portal-user-edits").textContent=JSON.stringify(EDITS).replace(/</g,"\\u003c");c.querySelector("#content").removeAttribute("contenteditable");c.querySelector("body").classList.remove("editing");Array.prototype.forEach.call(c.querySelectorAll(".to-top,.ru-tip"),function(x){x.remove();});var blob=new Blob(["<!doctype html>\n"+c.outerHTML],{type:"text/html;charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Единая_API_интеграции_актуальная.html";document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);});}
 
@@ -5157,6 +5196,7 @@ If new parameters or features appear in the API, we will let you know.`},
 .lang-toggle { display:inline-flex; flex:none; height:34px; padding:3px; gap:2px; border:1px solid #2b3442; border-radius:8px; background:#1a222c; cursor:pointer; font:700 11.5px/1 inherit; font-family:inherit; }
 .lang-toggle span { display:flex; align-items:center; padding:0 8px; border-radius:6px; color:#9aa7b8; }
 .lang-toggle span.on { background:#33415a; color:#fff; }
+.lang-toggle:disabled { opacity:.45; cursor:not-allowed; }
 .more { position:relative; flex:none; }
 .more > .theme-toggle { font-size:18px; line-height:1; }
 .more .edit-tools { display:none; position:absolute; top:calc(100% + 8px); right:0; z-index:120; width:230px; margin:0; padding:10px; flex-direction:column; align-items:stretch; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
