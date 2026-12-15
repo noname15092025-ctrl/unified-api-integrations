@@ -709,6 +709,7 @@ body.editing .has-ru { text-decoration: none; }
       <div class="results" id="results"></div>
     </div>
     <button class="support-logout" id="support-logout" type="button" hidden title="Выйти — снова запросить пароль">Выйти</button>
+    <div class="more" id="favs"><button class="theme-toggle" id="favs-toggle" type="button" aria-label="Избранное и недавние" title="Избранное и недавние" aria-expanded="false" aria-controls="favs-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></button><div class="favs-menu" id="favs-menu"></div></div>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Тёмная тема" title="Тёмная / светлая тема"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <button class="lang-toggle" id="lang-toggle" type="button" title="Язык описаний"><span data-l="ru">RU</span><span data-l="en">EN</span></button>
     <div class="more" id="more"><button class="theme-toggle" id="more-toggle" type="button" aria-label="Редактирование и скачивание" title="Редактирование и скачивание" aria-expanded="false" aria-controls="more-menu">⋯</button><div class="edit-tools" id="more-menu"><button id="edit-page" type="button">Редактировать</button><button id="save-page" type="button" disabled="">Сохранить</button><button id="download-portal" type="button">Скачать HTML</button><span id="edit-status">Сохранено в этом браузере. Для передачи обновлений скачайте HTML.</span></div></div>
@@ -2435,6 +2436,7 @@ If new parameters or features appear in the API, we will let you know.`},
   }
   function quickTrack() {
     Array.prototype.forEach.call(mainEl.querySelectorAll(".fav-btn"), function (x) { x.remove(); });
+    favsSync();
     var p = quickPage();
     if (!p) return;
     quickSet("portal-recent", [p].concat(quickGet("portal-recent").filter(function (x) { return x.h !== p.h; })).slice(0, 8));
@@ -2445,10 +2447,15 @@ If new parameters or features appear in the API, we will let you know.`},
     b.addEventListener("click", function () {
       var list = quickGet("portal-fav").filter(function (x) { return x.h !== p.h; });
       if (!has()) list.push(p);
-      quickSet("portal-fav", list); sync();
+      quickSet("portal-fav", list); sync(); favsSync();
     });
     sync();
     mainEl.insertBefore(b, mainEl.firstChild);
+  }
+  /* звезда в шапке закрашена, когда открытая страница в избранном */
+  function favsSync() {
+    var b = document.getElementById("favs-toggle");
+    b.classList.toggle("on", quickGet("portal-fav").some(function (x) { return x.h === (S.tab === "check" ? "#/check" : location.hash); }));
   }
   function quickHtml() {
     function links(list) { return list.map(function (x) { return '<a href="' + attr(x.h) + '">' + esc(x.t) + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</a>"; }).join(""); }
@@ -2456,7 +2463,7 @@ If new parameters or features appear in the API, we will let you know.`},
     var fav = quickGet("portal-fav").filter(ok), rec = quickGet("portal-recent").filter(ok);
     return '<div class="quick"><section class="quick-box"><div class="quick-head">Избранное</div>' +
       (fav.length ? links(fav) : "<p>Нажмите «☆ В избранное» справа вверху на любой странице, и она появится здесь.</p>") + "</section>" +
-      (rec.length ? '<section class="quick-box"><div class="quick-head">Недавние<button type="button" id="quick-clear">Очистить</button></div>' + links(rec) + "</section>" : "") + "</div>";
+      (rec.length ? '<section class="quick-box"><div class="quick-head">Недавние<button type="button" class="quick-clear">Очистить</button></div>' + links(rec) + "</section>" : "") + "</div>";
   }
 
   function homeView() {
@@ -4570,8 +4577,6 @@ If new parameters or features appear in the API, we will let you know.`},
   }
 
   function bindDynamic() {
-    var qc = document.getElementById("quick-clear");
-    if (qc) qc.addEventListener("click", function () { quickSet("portal-recent", []); qc.closest(".quick-box").remove(); });
     hydrateBase64Images(mainEl);
     bindFaqAll();
     bindBase64Files(mainEl);
@@ -4869,11 +4874,31 @@ If new parameters or features appear in the API, we will let you know.`},
 
   /* меню «⋯»: редактирование и скачивание; во время правки остаётся открытым */
   function initMore() {
-    var box = document.getElementById("more"), b = document.getElementById("more-toggle");
-    function set(on) { box.classList.toggle("open", on); b.setAttribute("aria-expanded", on ? "true" : "false"); }
+    initDrop("more");
+    var menu = document.getElementById("favs-menu");
+    function fill() {
+      var pageBtn = mainEl.querySelector(".fav-btn");
+      menu.innerHTML = (pageBtn ? '<button type="button" class="fav-btn' + (pageBtn.classList.contains("on") ? " on" : "") + '">' + (pageBtn.classList.contains("on") ? "★ Убрать эту страницу из избранного" : "☆ Добавить эту страницу в избранное") + "</button>" : "") + quickHtml();
+    }
+    var set = initDrop("favs", fill);
+    menu.addEventListener("click", function (e) {
+      if (e.target.closest("a")) { set(false); return; }
+      if (e.target.closest(".fav-btn")) { mainEl.querySelector(".fav-btn").click(); set(true); e.stopPropagation(); }
+    });
+    document.addEventListener("click", function (e) {
+      var qc = e.target.closest && e.target.closest(".quick-clear");
+      if (!qc) return;
+      quickSet("portal-recent", []);
+      qc.closest(".quick-box").remove();
+    });
+  }
+  function initDrop(id, open) {
+    var box = document.getElementById(id), b = document.getElementById(id + "-toggle");
+    function set(on) { if (on && open) open(); box.classList.toggle("open", on); b.setAttribute("aria-expanded", on ? "true" : "false"); }
     b.addEventListener("click", function () { set(!box.classList.contains("open")); });
     document.addEventListener("click", function (e) { if (!editMode && !box.contains(e.target)) set(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !editMode) set(false); });
+    return set;
   }
 
   /* ---------------------------------------------------------- theme */
@@ -5136,6 +5161,14 @@ If new parameters or features appear in the API, we will let you know.`},
 .more > .theme-toggle { font-size:18px; line-height:1; }
 .more .edit-tools { display:none; position:absolute; top:calc(100% + 8px); right:0; z-index:120; width:230px; margin:0; padding:10px; flex-direction:column; align-items:stretch; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
 .more.open .edit-tools { display:flex; }
+.favs-menu { display:none; position:absolute; top:calc(100% + 8px); right:0; z-index:120; width:320px; max-width:calc(100vw - 40px); max-height:calc(100vh - 90px); overflow:auto; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
+.more.open .favs-menu { display:block; }
+.favs-menu .quick { display:block; margin:0; }
+.favs-menu .quick-box { border:0; background:none; padding:0; }
+.favs-menu .quick-box + .quick-box { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); border-radius:0; }
+.favs-menu .fav-btn { float:none; width:100%; margin:0 0 12px; border-radius:8px; }
+#favs-toggle.on svg { fill:#f5cd47; stroke:#f5cd47; }
+@media (max-width:480px) { .top { position:relative; } #favs { position:static; } #favs .favs-menu { left:20px; right:20px; width:auto; max-width:none; top:calc(100% - 4px); } }
 .fold { margin:16px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
 .fold > summary { display:flex; align-items:center; gap:9px; padding:10px 14px; cursor:pointer; font-weight:650; font-size:14px; list-style:none; background:var(--panel-2); }
 .fold > summary::-webkit-details-marker { display:none; }
@@ -5157,7 +5190,7 @@ If new parameters or features appear in the API, we will let you know.`},
 .quick-box a:hover { color:var(--accent); }
 .quick-box a small { display:block; color:var(--muted); font-size:11.5px; }
 .quick-box p { margin:4px 0; color:var(--muted); font-size:13px; }
-@media (max-width:980px) { .top-inner { flex-wrap:wrap; } .more { margin-left:auto; } }
+@media (max-width:980px) { .top-inner { flex-wrap:wrap; } #more { margin-left:auto; } .favs-menu { right:auto; left:0; } }
 
 /* Заголовки раскрывающихся групп: стрелка справа перед счётчиком, одинаковая у всех; ▼ свёрнуто, ▲ раскрыто */
 .main > .tabs .nav-fold-head { display:grid; grid-template-columns:minmax(0,1fr) 12px; align-items:center; gap:4px; width:100%; text-align:left; }
