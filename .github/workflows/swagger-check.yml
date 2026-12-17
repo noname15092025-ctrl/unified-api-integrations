@@ -1,0 +1,51 @@
+name: Сверка со Swagger
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # каждый день, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: swagger-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Скачать Swagger и сравнить с порталом
+        run: bash tools/swagger-check/run.sh "$RUNNER_TEMP/swagger"
+      - name: Открыть, обновить или закрыть задачу
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="Swagger изменился: обновить портал"
+          num=$(gh issue list --state open --limit 100 --json number,title --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          cd "$RUNNER_TEMP/swagger"
+          if diff -u --strip-trailing-cr --label "было" --label "стало" "$GITHUB_WORKSPACE/tools/swagger-check/known.txt" report.txt > changes.txt; then
+            echo "Изменений нет" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -n "$num" ]; then gh issue close "$num" --comment "Расхождений больше нет."; fi
+            exit 0
+          fi
+          {
+            echo "Swagger отличается от того, что учтено на портале. Строки с «+» появились, с «-» исчезли. Если изменились только версия или отпечаток, правили описания."
+            echo
+            echo '~~~~diff'
+            head -c 50000 changes.txt
+            echo
+            echo '~~~~'
+            echo
+            echo "После обновления портала выполните \`bash tools/swagger-check/run.sh /tmp/swagger --accept\` и закоммитьте \`tools/swagger-check/known.txt\`: задача закроется при следующей проверке."
+          } > body.md
+          cat body.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$num" ]; then gh issue create --title "$title" --body-file body.md
+          elif [ "$(gh issue view "$num" --json body --jq .body | tr -d '\r')" != "$(cat body.md)" ]; then
+            gh issue edit "$num" --body-file body.md
+            gh issue comment "$num" --body "Swagger снова изменился, список выше обновлён."
+          fi

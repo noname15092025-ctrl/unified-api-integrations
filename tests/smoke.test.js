@@ -615,25 +615,42 @@ async function searchTitles(page, q) {
     for (const s of r.srcs) assert.ok(await page.$eval('img[src="' + s + '"]', (i) => i.complete && i.naturalWidth > 0), "не загрузилась " + s);
   });
 
-  await check("HOME: кнопка ведёт на #/home, там главная с разделами «Зачем нужен агрегатор» и «Как это работает»", async () => {
+  await check("HOME: стартовая страница с поиском, частыми задачами и разделами; «Об агрегаторе» — отдельная страница", async () => {
     await go("#/faq");
     assert.strictEqual(await page.$eval(".home-tab", (a) => a.getAttribute("href")), "#/home");
     await page.click(".home-tab");
     await page.waitForTimeout(400);
     assert.ok(/#\/home$/.test(page.url()), page.url());
+    assert.ok(await page.$("#home-search"), "нет поиска на главной");
+    assert.strictEqual(await page.$$eval(".home-task", (e) => e.length), 6, "карточек частых задач не 6");
+    const links = await page.$$eval("#content a", (e) => e.map((a) => a.getAttribute("href")));
+    for (const t of ["#/b2b", "#/doc-backoffice", "#/faq-slack", "#/errors", "#/about"]) assert.ok(links.indexOf(t) >= 0, "нет ссылки на раздел " + t);
+    assert.ok(/home-tab/.test(await page.$eval(".tab.active", (e) => e.className)), "HOME не подсвечен как активный");
+    await page.fill("#home-search", "hash mismatch");
+    await page.waitForTimeout(250);
+    assert.ok(await page.$(".home-search #results.on .res"), "поиск на главной не показал результаты");
+    await go("#/about");
     const r = await page.evaluate(() => ({
       h2: [...document.querySelectorAll("#content h2")].map((x) => x.textContent),
       text: document.querySelector("#content").textContent,
-      active: (document.querySelector(".tab.active") || {}).className || "",
-      side: [...document.querySelectorAll(".side [data-doc-section] .p")].map((x) => x.textContent),
-      links: [...document.querySelectorAll("#content a")].map((a) => a.getAttribute("href"))
+      side: [...document.querySelectorAll(".side [data-doc-section] .p")].map((x) => x.textContent)
     }));
     assert.ok(r.h2.indexOf("Зачем нужен агрегатор") >= 0 && r.h2.indexOf("Как это работает") >= 0, r.h2.join(" | "));
     assert.ok(/оператор \(B2B\) и провайдер интегрируются только с ним, по одному API/.test(r.text), "нет текста про агрегатор");
     assert.ok(/белые списки IP и отчёты/.test(r.text), "нет текста «Как это работает»");
-    assert.ok(/home-tab/.test(r.active), "HOME не подсвечен как активный: " + r.active);
     assert.ok(r.side.indexOf("Зачем нужен агрегатор") >= 0, "нет содержания слева");
-    for (const t of ["#/b2b", "#/doc-backoffice", "#/faq-slack"]) assert.ok(r.links.indexOf(t) >= 0, "нет ссылки на раздел " + t);
+  });
+
+  await check("Коды ошибок: поиск по коду и тексту, ссылка с кодом, черновик ответа", async () => {
+    await go("#/errors");
+    const heads = () => page.$$eval(".err-card .err-head", (e) => e.map((x) => x.textContent));
+    await page.fill("#err-q", "412");
+    assert.deepStrictEqual((await heads()).filter((t) => /game not found/.test(t)).length, 1, "код 412 не найден");
+    await page.fill("#err-q", "hash mismatch");
+    assert.ok((await heads()).length >= 3, "hash mismatch найден не у всех систем");
+    await go("#/errors/7");
+    assert.ok(/invalid session/.test((await heads()).join()), "ссылка #/errors/7 не открыла код 7");
+    assert.ok(await page.$(".err-card details .err-copy"), "нет черновика ответа");
   });
 
   await check("надпись «API Portal» в шапке ведёт на HOME", async () => {
@@ -667,24 +684,23 @@ async function searchTitles(page, q) {
   await check("HOME: сайт без адреса открывает главную", async () => {
     await page.goto(URL);
     await page.waitForTimeout(400);
-    const h2 = await page.$$eval("#content h2", (e) => e.map((x) => x.textContent));
-    assert.ok(h2.indexOf("Зачем нужен агрегатор") >= 0, h2.join(" | "));
+    assert.ok(await page.$("#home-search"), "без адреса открылась не главная");
   });
 
-  await check("поиск: «зачем нужен агрегатор» находит главную HOME и ведёт на неё", async () => {
+  await check("поиск: «зачем нужен агрегатор» находит страницу «Об агрегаторе» и ведёт на неё", async () => {
     await go("#/b2b");
     await page.fill("#search", "зачем нужен агрегатор");
     await page.waitForTimeout(250);
     const t = await page.$$eval("#results .res .t", (e) => e.map((x) => x.textContent));
-    const i = t.findIndex((x) => /HOME/.test(x));
+    const i = t.findIndex((x) => /Об агрегаторе/.test(x));
     assert.ok(i >= 0, t.join(" | "));
     await page.click("#results .res:nth-of-type(" + (i + 1) + ")");
     await page.waitForTimeout(300);
-    assert.ok(/#\/home$/.test(page.url()), page.url());
+    assert.ok(/#\/about$/.test(page.url()), page.url());
   });
 
-  await check("HOME: раздел «Основные чаты и их описание [SLACK]» — 12 каналов, ведущие и дополнительные, источник внизу", async () => {
-    await go("#/home");
+  await check("Об агрегаторе: раздел «Основные чаты и их описание [SLACK]» — 12 каналов, ведущие и дополнительные, источник внизу", async () => {
+    await go("#/about");
     const r = await page.evaluate(() => {
       const h = [...document.querySelectorAll("#content h2")].find((x) => /Основные чаты и их описание \[SLACK\]/.test(x.textContent));
       if (!h) return null;
@@ -788,8 +804,8 @@ async function searchTitles(page, q) {
     await page.waitForTimeout(1200);
     const top = await page.evaluate(() => [...document.querySelectorAll("#content h2")].find((x) => /Whitelist IP/.test(x.textContent)).getBoundingClientRect().top);
     assert.ok(top >= -5 && top < 220, "клик по найденному разделу не прокрутил: " + top);
-    await go("#/home");
-    assert.ok(await page.$("#doc-filter"), "нет поиска в содержании на главной");
+    await go("#/about");
+    assert.ok(await page.$("#doc-filter"), "нет поиска в содержании страницы «Об агрегаторе»");
   });
 
   await check("Основные чаты Slack описаны только на HOME: нет дублей в FAQ, Тикетницы ссылаются на раздел главной", async () => {

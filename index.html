@@ -723,6 +723,7 @@ body.editing .has-ru { text-decoration: none; }
     <button class="search-tab" type="button" aria-label="Поиск" title="Поиск ( / )" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <div class="sticky-search" hidden></div>
     <button class="tab tab-tool" data-tab="check" title="Проверить запрос / ответ по документации"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>Проверка запроса</button>
+    <button class="tab" data-tab="about">Об агрегаторе</button>
     <button class="tab active" data-tab="b2b">B2B API<span class="cnt">22</span></button>
     <button class="tab" data-tab="aggr">Provider API<span class="cnt">23</span></button>
     <button class="tab" data-tab="ref/1506279677">Bonus Campaign<span class="cnt">0</span></button>
@@ -739,6 +740,7 @@ body.editing .has-ru { text-decoration: none; }
     <button class="tab" data-tab="doc-testops">TestOps<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-playbooks">Плейбуки<span class="cnt">0</span></button>
     <button class="tab" data-tab="doc-grafana">Графана<span class="cnt">0</span></button>
+    <button class="tab" data-tab="errors">Коды ошибок</button>
     <div class="faq-nav-group" id="faq-nav-group">
       <button class="faq-nav-toggle nav-fold-head" id="faq-nav-toggle" type="button" aria-expanded="false" aria-controls="faq-nav-menu"><span>FAQ общий</span><span class="faq-nav-chev nav-fold-chev" aria-hidden="true">▼</span><span class="cnt" id="faq-nav-count">0</span></button>
       <div class="faq-nav-menu" id="faq-nav-menu">
@@ -1400,7 +1402,7 @@ If new parameters or features appear in the API, we will let you know.`},
         });
       });
     });
-    if (DATA.home) IDX.push({ kind: "home", tag: "HOME", title: DATA.home.title, sub: "Главная страница", plain: plainText(DATA.home.content), text: (DATA.home.title + " \n " + DATA.home.content).toLowerCase() });
+    if (DATA.home) IDX.push({ kind: "home", tag: "Справка", title: "Об агрегаторе", sub: "Как устроен агрегатор, чаты, термины", plain: plainText(DATA.home.content), text: (DATA.home.title + " \n " + DATA.home.content).toLowerCase() });
     (DATA.docs||[]).forEach(function(d){IDX.push({kind:"doc",doc:d.key,tag:"Документ",title:d.title,sub:d.source,plain:plainText(d.content),text:withRu((d.title+" \n "+d.content).toLowerCase(),d.content)});});
     (FAQ.reference || []).forEach(function (r) {
       var rmd = String(r.md || "").replace(/^:::vendortable\s+(\d+)\s*$/gm, function (_, id) { return ((window.VENDOR_HTML || {})[id] || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " "); });
@@ -1410,6 +1412,10 @@ If new parameters or features appear in the API, we will let you know.`},
         plain: plainText(rmd),
         text: withRu((r.label + " \n " + r.title + " \n " + rmd).toLowerCase(), rmd)
       });
+    });
+    errorList().forEach(function (e) {
+      var t = (e.c !== "" ? e.c + " " : "") + e.t;
+      IDX.push({ kind: "tool", hash: "#/errors/" + encodeURIComponent(e.c !== "" ? String(e.c) : e.t), tag: "Ошибка · " + e.g, title: t, sub: e.m, plain: e.m + (e.a ? " " + e.a : ""), text: (t + " \n " + e.m + " " + (e.a || "") + " код ошибки error").toLowerCase() });
     });
     IDX.push({ kind: "tool", tag: "Инструмент", title: "Проверка запроса", sub: "Сверка curl / запроса и ответа с документацией", plain: "Вставьте curl или запрос — портал проверит URL, метод, заголовки, обязательные поля, типы и ответ.", text: "проверка запроса проверить запрос валидация validate validator curl request response ответ обязательные поля required headers заголовки ошибка error check" });
     return IDX;
@@ -1506,7 +1512,9 @@ If new parameters or features appear in the API, we will let you know.`},
     });
     S.uid = S.cat = S.page = S.ref = S.doc = null;
     S.search = null;
-    if (!p.length || p[0] === "home") { S.tab = "home"; S.doc = p[1] || null; return; }
+    if (!p.length || (p[0] === "home" && !p[1])) { S.tab = "home"; return; }
+    if (p[0] === "home" || p[0] === "about") { S.tab = "about"; S.doc = p[1] || null; return; }
+    if (p[0] === "errors") { S.tab = "errors"; S.eq = p[1] || ""; S.eg = ""; return; }
     var ALIAS = { "doc-broit-slots": "broit", "doc-mancala": "mancala-fs", "doc-round": "round-check", "doc-history": "bet-history" };
     if (ALIAS[p[0]]) p = [ALIAS[p[0]]];
     if (p[0] === "doc-errors") p = ["doc-incidents", "диагностика-типовых-ошибок"];
@@ -2428,6 +2436,7 @@ If new parameters or features appear in the API, we will let you know.`},
   function quickPage() {
     var hash = location.hash;
     if (!hash || S.tab === "home" || /^#\/search/.test(hash) || mainEl.querySelector(":scope > .empty")) return null;
+    if (S.tab === "errors") return { h: "#/errors", t: "Коды ошибок", s: "Справочник" };
     if (S.tab === "check") return { h: "#/check", t: "Проверка запроса", s: "Инструмент" };
     var sub = mainEl.querySelector(".op-head .op-sub:not(.op-id)"), path = mainEl.querySelector(".op-head .op-path");
     if (path) return { h: hash, t: (sub || path).textContent.trim(), s: (APIS[S.api] || {}).title + " · " + path.textContent.trim() };
@@ -2455,7 +2464,7 @@ If new parameters or features appear in the API, we will let you know.`},
   /* звезда в шапке закрашена, когда открытая страница в избранном */
   function favsSync() {
     var b = document.getElementById("favs-toggle");
-    b.classList.toggle("on", quickGet("portal-fav").some(function (x) { return x.h === (S.tab === "check" ? "#/check" : location.hash); }));
+    b.classList.toggle("on", quickGet("portal-fav").some(function (x) { return x.h === (S.tab === "check" ? "#/check" : S.tab === "errors" ? "#/errors" : location.hash); }));
   }
   function quickHtml() {
     function links(list) { return list.map(function (x) { return '<a href="' + attr(x.h) + '">' + esc(x.t) + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</a>"; }).join(""); }
@@ -2466,13 +2475,31 @@ If new parameters or features appear in the API, we will let you know.`},
       (rec.length ? '<section class="quick-box"><div class="quick-head">Недавние<button type="button" class="quick-clear">Очистить</button></div>' + links(rec) + "</section>" : "") + "</div>";
   }
 
-  function homeView() {
+  function aboutView() {
+
     var homeContentHtml = md(HOME_DOC.content);
     if (HOME_DOC.additionalFiles.length) {
       var guideCard = docDownload({ additionalFiles: HOME_DOC.additionalFiles, downloadLabel: "Скачать PDF" });
       homeContentHtml = homeContentHtml.replace("<p>[[B2B_FLOW_GUIDE_PDF]]</p>", guideCard);
     }
-    var h = '<h1 class="page">' + esc(HOME_DOC.title) + "</h1>" + quickHtml() + '<div class="md doc-body">' + homeContentHtml + "</div>";
+    var h = '<h1 class="page">' + "Об агрегаторе</h1><div class=\"md doc-body\">" + homeContentHtml + "</div>";
+    return h + sourcesFoot(docSources(HOME_DOC));
+  }
+  /* стартовая страница: поиск, частые задачи, избранное, все разделы */
+  var HOME_TASKS = [
+    ["#/check", "🧪", "Проверить запрос", "Вставьте curl — портал найдёт ошибки"],
+    ["#/errors", "⚠️", "Найти код ошибки", "Что значит и что ответить партнёру"],
+    ["#/ref/68452373", "📋", "Провайдеры и B2B", "Функции, особенности, таблицы"],
+    ["#/ref/1158250641", "🎫", "Тикетницы", "Куда заводить обращение"],
+    ["#/ref/1446707256", "🔑", "Креды б2б", "Тестовые доступы"],
+    ["#/faq-all", "💬", "Все вопросы FAQ", "Ответы из Confluence, Telegram и Slack"]
+  ];
+  function homeView() {
+    var h = '<h1 class="page">' + esc(HOME_DOC.title) + '</h1>' +
+      '<div class="search-wrap home-search"><input id="home-search" type="search" placeholder="Метод, код ошибки, провайдер или вопрос…" autocomplete="off" aria-label="Поиск по порталу"></div>' +
+      '<div class="home-tasks">' + HOME_TASKS.map(function (t) {
+        return '<a class="home-task" href="' + t[0] + '"><i aria-hidden="true">' + t[1] + "</i><span><b>" + t[2] + "</b><small>" + t[3] + "</small></span></a>";
+      }).join("") + "</div>" + quickHtml();
     h += '<h2 class="sec home-sections-head">Разделы портала</h2><div class="home-sections">';
     Array.prototype.forEach.call(document.querySelectorAll(".tab[data-tab]"), function (t) {
       var k = t.dataset.tab;
@@ -2480,8 +2507,119 @@ If new parameters or features appear in the API, we will let you know.`},
       var name = (t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.data : t.textContent).trim();
       h += '<a class="ref-card" href="#/' + k + '"><b>' + esc(name) + "</b><span>" + esc(TAB_RU[k] || "") + "</span></a>";
     });
-    return h + "</div>" + sourcesFoot(docSources(HOME_DOC));
+    return h + "</div>";
   }
+  /* поле поиска на главной использует общий поиск: список результатов на время переезжает под него */
+  function homeSearchReset() {
+    var w = document.querySelector(".top .search-wrap, .sticky-search .search-wrap");
+    if (w && resultsEl && resultsEl.parentNode !== w) { resultsEl.classList.remove("on"); w.appendChild(resultsEl); }
+  }
+  function bindHomeSearch() {
+    var f = document.getElementById("home-search");
+    if (!f) return;
+    function go() { f.parentNode.appendChild(resultsEl); searchInput.value = f.value; runSearch(); }
+    f.addEventListener("input", go);
+    f.addEventListener("focus", go);
+    f.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { f.value = ""; go(); }
+      if (e.key === "Enter") { var first = resultsEl.querySelector(".res"); if (first) first.click(); }
+    });
+  }
+
+  /* ---------------------------------------------------------- коды ошибок */
+  /* код, текст, что значит, что проверить, черновик ответа, где встречается */
+  var ERR_SEAMLESS = [
+    [1, "insufficient funds", "На балансе игрока не хватает средств.", "Ожидаемое поведение, не ошибка интеграции. Сверьте сумму ставки с балансом игрока.", "Игроку не хватило средств на балансе, поэтому ставка отклонена. Это ожидаемый ответ, ошибки интеграции нет. Проверьте, пожалуйста, баланс игрока на момент запроса.", "B2B API: bet / win / jackpot; Provider API: bet"],
+    [2, "player blocked / player not found", "Игрок заблокирован или не найден у оператора.", "Проверьте статус игрока у оператора. Часто это старая сессия. При устойчивом всплеске сообщите B2B.", "Ваша платформа ответила, что игрок заблокирован или не найден (error_code 2). Проверьте, пожалуйста, статус игрока с этим b2c_id на вашей стороне.", "bet / win / jackpot / refund"],
+    [3, "hash mismatch", "Хеш в запросе не совпал с рассчитанным.", "Сверьте API Key (тот ли ключ и среда) и формулу MD5 в описании метода: порядок полей и формат суммы. Хеш можно посчитать в «Проверке запроса».", "Хеш запроса не совпал (error_code 3). Проверьте, пожалуйста, что используется API Key нужной среды и что поля для MD5 соединяются в том порядке, который указан в документации метода.", "bet / win / jackpot / refund"],
+    [4, "transaction not found", "Не найдена транзакция, которую нужно вернуть.", "Проверьте ID возвращаемой транзакции: возможно, такой ставки не было или её уже откатили.", "Рефанд пришёл на транзакцию, которая не найдена (error_code 4). Проверьте, пожалуйста, есть ли на вашей стороне транзакция с этим refunded_transaction_id и не была ли она уже отменена.", "refund"],
+    [5, "invalid amount", "Недопустимая сумма.", "Проверьте формат и знак суммы, валюту и множитель, число знаков после запятой.", "Сумма транзакции не прошла проверку (error_code 5). Проверьте, пожалуйста, формат суммы, валюту и число знаков после запятой.", "bet / win / jackpot / refund"],
+    [6, "invalid transaction", "Транзакция отклонена как недопустимая.", "Частые причины: старая сессия или несоответствие выигрышей и ставок. При повторах соберите примеры и передайте B2B.", "Транзакция отклонена вашей платформой как недопустимая (error_code 6). Подскажите, пожалуйста, причину отказа по этому transaction_id.", "B2B API: refund; Provider API: также bet / win / promo"],
+    [7, "invalid session", "Сессия недействительна или завершена.", "Игрок перезашёл или сессия истекла: нужно заново открыть игру.", "Сессия игрока уже завершена (error_code 7). Попросите, пожалуйста, игрока заново открыть игру.", "только Provider API, все запросы"],
+    [9, "invalid argument", "Неверный аргумент запроса.", "Сверьте тело запроса со структурой метода, смотрите structured_error в логах.", "Один из параметров запроса не прошёл проверку (error_code 9). Пришлите, пожалуйста, полный запрос и ответ, мы сверим поля с документацией.", "все запросы"],
+    [10, "unknown error", "Неизвестная ошибка на принимающей стороне.", "Найдите лог по request-id и запросите детали у стороны, которая вернула код.", "В ответ пришла неизвестная ошибка (error_code 10). Посмотрите, пожалуйста, логи на вашей стороне по этому запросу и пришлите детали.", "только Provider API, все запросы"]
+  ];
+  var ERR_LIST = null;
+  function errorList() {
+    if (ERR_LIST) return ERR_LIST;
+    var out = [];
+    function plain(s) { return String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*«»]/g, "").trim(); }
+    /* строки markdown-таблицы, у которой шапка начинается с head */
+    function rows(text, head) {
+      var lines = String(text || "").split(/\r?\n/), i = lines.findIndex(function (l) { return l.indexOf(head) === 0; }), r = [];
+      if (i < 0) return r;
+      for (i += 2; i < lines.length && lines[i].charAt(0) === "|"; i++) r.push(lines[i].replace(/^\||\|\s*$/g, "").split("|").map(function (c) { return c.trim(); }));
+      return r;
+    }
+    function api(k) { return (DATA.apis.filter(function (a) { return a.key === k; })[0] || {}).appendix; }
+    ERR_SEAMLESS.forEach(function (r) { out.push({ g: "Seamless", c: r[0], t: r[1], m: r[2], a: r[3], p: r[4], w: r[5] }); });
+    var inc = DATA.docs.filter(function (d) { return d.key === "doc-incidents"; })[0];
+    rows(inc && inc.content, "| Текст ошибки |").forEach(function (r) {
+      if (!/seamless-код/.test(r[1])) out.push({ g: "Диагностика", c: "", t: plain(r[0]), m: plain(r[1]), h: "#/doc-incidents/диагностика-типовых-ошибок" });
+    });
+    (DATA.boErrors || []).forEach(function (r) { out.push({ g: "Back Office", c: r[0], t: r[2], m: r[3] + ".", a: r[4] || "", w: r[1] }); });
+    rows(api("winfinity"), "| Условие | HTTP | error.code |").forEach(function (r) {
+      if (r[2] !== "200" && r[2] !== "—") out.push({ g: "Winfinity", c: +r[2], t: plain(r[3]), m: plain(r[0]) + ".", h: "#/winfinity" });
+    });
+    rows(api("broit"), "| Условие / ошибка B2B | Код").forEach(function (r) {
+      var m = plain(r[1]).match(/^(\d+)(?:\s*—\s*(.*))?/);
+      if (m && m[1] !== "200") out.push({ g: "BroIT", c: +m[1], t: m[2] || "", m: plain(r[0]) + ".", h: "#/broit" });
+    });
+    rows(api("mancala-prov"), "| Условие | HTTP | Error |").forEach(function (r) {
+      if (r[2] !== "0") out.push({ g: "Mancala", c: +r[2], t: plain(r[3]), m: plain(r[0]) + ".", h: "#/mancala-prov" });
+    });
+    return (ERR_LIST = out);
+  }
+  function errorFind(q, g) {
+    q = String(q || "").trim().toLowerCase();
+    var num = /^\d+$/.test(q);
+    return errorList().filter(function (e) {
+      if (g && e.g !== g) return false;
+      if (!q) return g ? true : e.g === "Seamless";
+      if (num) return String(e.c) === q;
+      var hay = (e.c + " " + e.t + " " + e.m + " " + (e.a || "")).toLowerCase();
+      return hay.indexOf(q) >= 0 || (e.t.length > 5 && e.t.toLowerCase().split(/\s+\/\s+/).some(function (t) { return t.length > 5 && q.indexOf(t) >= 0; })) ||
+        q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+  }
+  function errorCards() {
+    var list = errorFind(S.eq, S.eg);
+    if (!list.length) return '<div class="empty">Такой ошибки в справочнике нет. Проверьте код или попробуйте часть текста. Можно также вставить запрос и ответ в <a href="#/check">Проверку запроса</a>.</div>';
+    return '<p class="err-count">' + (S.eq || S.eg ? "Найдено: " + list.length : "Основные коды seamless. Остальные ищите по коду, тексту или источнику.") + "</p>" + list.map(function (e) {
+      return '<article class="err-card"><div class="err-head">' + (e.c !== "" ? '<span class="err-code">' + e.c + "</span>" : "") + (e.t ? "<code>" + esc(e.t) + "</code>" : "") + '<span class="tag">' + esc(e.g) + "</span></div>" +
+        "<p>" + esc(e.m) + "</p>" + (e.a ? "<p><b>Что проверить:</b> " + esc(e.a) + "</p>" : "") +
+        (e.w ? '<p class="err-where">Где: ' + esc(e.w) + "</p>" : "") +
+        (e.p ? '<details class="fold"><summary>Черновик ответа партнёру</summary><div class="fold-body"><p>' + esc(e.p) + '</p><button type="button" class="copy err-copy">Копировать</button></div></details>' : "") +
+        (e.h ? '<p class="err-where"><a href="' + attr(e.h) + '">Подробнее в разделе →</a></p>' : "") + "</article>";
+    }).join("");
+  }
+  function errorsView() {
+    var gs = ["Seamless", "Диагностика", "Back Office", "Winfinity", "BroIT", "Mancala"];
+    return '<h1 class="page">Коды ошибок</h1><p class="lead">Введите код или текст ошибки. Один и тот же код у разных систем значит разное: смотрите на метку источника.</p>' +
+      '<div class="err-bar"><input id="err-q" type="search" placeholder="Например: 3 или hash mismatch" autocomplete="off" aria-label="Код или текст ошибки" value="' + attr(S.eq || "") + '">' +
+      '<div class="err-chips">' + [""].concat(gs).map(function (g) { return '<button type="button" class="faq-all-source" data-eg="' + g + '">' + (g || "Все") + "</button>"; }).join("") + "</div></div>" +
+      '<div id="err-list">' + errorCards() + "</div>";
+  }
+  function bindErrors() {
+    var q = document.getElementById("err-q"), box = document.getElementById("err-list");
+    if (!q) return;
+    function draw() {
+      box.innerHTML = errorCards();
+      mainEl.querySelectorAll("[data-eg]").forEach(function (b) { b.classList.toggle("active", b.dataset.eg === (S.eg || "")); b.setAttribute("aria-pressed", b.dataset.eg === (S.eg || "") ? "true" : "false"); });
+    }
+    q.addEventListener("input", function () {
+      S.eq = q.value.trim();
+      try { history.replaceState(null, "", "#/errors" + (S.eq ? "/" + encodeURIComponent(S.eq) : "")); } catch (e) {}
+      draw();
+    });
+    mainEl.querySelectorAll("[data-eg]").forEach(function (b) { b.addEventListener("click", function () { S.eg = b.dataset.eg; draw(); }); });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest(".err-copy");
+      if (b) { e.stopPropagation(); copy(b.parentNode.querySelector("p").textContent, b); }
+    });
+    draw();
+  }
+
   function docView(doc) { return '<div class="crumbs">Справочные материалы</div><h1 class="page">'+esc(doc.title)+'</h1>'+docDownload(doc)+'<div class="md doc-body">'+md(doc.content)+'</div>'+sourcesFoot(docSources(doc),doc.sourceLabel); }
 
   function renderSideFaq(filter) {
@@ -2874,6 +3012,7 @@ If new parameters or features appear in the API, we will let you know.`},
   }
   function hideRuTip() { if (ruTip) ruTip.hidden = true; }
   var TAB_RU = {
+    "errors": "Что значит код или текст ошибки и что ответить партнёру", "about": "Как устроен агрегатор, чаты Slack, термины", "check": "Сверка запроса и ответа с документацией",
     "b2b": "API для B2B-компаний (операторов)", "aggr": "API провайдера", "mancala": "B2B API Mancala", "broit": "API провайдера BroIT (агрегатор ↔ BroIT)", "winfinity": "API провайдера Winfinity (агрегатор ↔ Winfinity)", "mancala-prov": "API провайдера Mancala (агрегатор ↔ Mancala)",
     "mancala-fs": "Бонусы фриспинов Mancala", "round-check": "Проверка раунда (JSON)", "bet-history": "История ставок",
     "doc-backoffice": "Бэк-офис", "doc-frc-faq": "FAQ FRC Broit (Slots Platform)", "doc-incidents": "Управление инцидентами", "doc-postman": "Работа с API в Postman", "doc-testops": "Тестирование провайдера перед Live", "faq": "Часто задаваемые вопросы", "check": "Проверка запроса и ответа по документации",
@@ -2951,7 +3090,7 @@ If new parameters or features appear in the API, we will let you know.`},
     703: "Partner site does not exist.", 704: "Country is not allowed." };
   var CHK_ERR_CODES = { 0: "success — успешная обработка", 1: "insufficient funds — недостаточно средств", 2: "player blocked / player not found — игрок заблокирован или не найден",
     3: "hash mismatch — хэш запроса не совпадает", 4: "transaction not found — транзакция не найдена", 5: "invalid amount — недопустимая сумма",
-    6: "invalid transaction — недопустимая транзакция", 9: "invalid argument — неверный аргумент запроса" };
+    6: "invalid transaction — недопустимая транзакция", 7: "invalid session — сессия недействительна или завершена", 9: "invalid argument — неверный аргумент запроса", 10: "unknown error — неизвестная ошибка" };
   var CHK_SECRET = /pass|secret|token|api[_-]?key|authorization|signature|^hash$|cookie/i;
   var CHK_G = { url: "Эндпоинт и URL", head: "Заголовки", query: "Параметры строки запроса", body: "Тело запроса", resp: "Ответ" };
   var CHK_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -4378,7 +4517,7 @@ If new parameters or features appear in the API, we will let you know.`},
       if (it.kind === "qa") return "#/faq/" + it.cat + "/" + it.page;
       if (it.kind === "topic") return "#/" + it.tab + "/" + it.cat;
       if (it.kind === "doc") return "#/" + it.doc;
-      if (it.kind === "home") return "#/home";
+      if (it.kind === "home") return "#/about";
       if (it.kind === "tool") return "#/check";
       return "#/ref/" + it.page;
     }
@@ -4542,10 +4681,22 @@ If new parameters or features appear in the API, we will let you know.`},
     if (faqGroup) faqGroup.classList.toggle("active", faqOpenRoute);
     if (faqToggle) faqToggle.classList.toggle("active", faqOpenRoute);
 
-    var docPage = S.tab === "home" ? HOME_DOC : DATA.docs && DATA.docs.filter(function(d){return d.key===S.tab;})[0];
-    if (docPage) {
+    var start = S.tab === "home" || S.tab === "errors";
+    document.querySelector(".main").classList.toggle("no-side", start);
+    homeSearchReset();
+    /* эти страницы собираются заново при каждом открытии, править их нечего */
+    var editBtn = document.getElementById("edit-page");
+    editBtn.disabled = start && !editMode;
+    editBtn.title = editBtn.disabled ? "Эта страница собирается автоматически" : "";
+    if (start) {
+      sideEl.innerHTML = "";
+      mainEl.innerHTML = S.tab === "home" ? homeView() : errorsView();
+    }
+    var docPage = S.tab === "about" ? HOME_DOC : DATA.docs && DATA.docs.filter(function(d){return d.key===S.tab;})[0];
+    if (start) { /* уже нарисовано */ }
+    else if (docPage) {
       sideEl.innerHTML = renderSideDoc(docPage);
-      mainEl.innerHTML = docPage === HOME_DOC ? homeView() : docView(docPage);
+      mainEl.innerHTML = docPage === HOME_DOC ? aboutView() : docView(docPage);
       var hs=mainEl.querySelectorAll(".md h1,.md h2,.md h3,.md h4");
       Array.prototype.forEach.call(hs,function(h,i){h.id=docPage.key+"-section-"+i;});
       /* #/<doc>/<heading-slug> opens the document on that section */
@@ -4616,6 +4767,8 @@ If new parameters or features appear in the API, we will let you know.`},
   }
 
   function bindDynamic() {
+    bindHomeSearch();
+    bindErrors();
     hydrateBase64Images(mainEl);
     bindFaqAll();
     bindBase64Files(mainEl);
@@ -4823,8 +4976,8 @@ If new parameters or features appear in the API, we will let you know.`},
         else if (it.kind === "qa") { S.openQa = it.page + "#" + it.idx; nav("#/faq/" + it.cat + "/" + it.page); setTimeout(revealOpen, 60); }
         else if (it.kind === "topic") { S.openTopic = it.idx; nav("#/" + it.tab + "/" + it.cat); setTimeout(revealOpen, 60); }
         else if (it.kind === "doc") nav("#/" + it.doc);
-        else if (it.kind === "home") nav("#/home");
-        else if (it.kind === "tool") nav("#/check");
+        else if (it.kind === "home") nav("#/about");
+        else if (it.kind === "tool") nav(it.hash || "#/check");
         else nav("#/ref/" + it.page);
       });
     });
@@ -4961,11 +5114,11 @@ If new parameters or features appear in the API, we will let you know.`},
   function removeChangelog(root){Array.prototype.forEach.call(root.querySelectorAll("h1,h2,h3,h4,h5,h6"),function(h){if(h.textContent.trim().toLowerCase()!=="changelog")return;var level=Number(h.tagName.slice(1)),node=h.nextElementSibling;while(node){var next=node.nextElementSibling,match=/^H([1-6])$/.exec(node.tagName);if(match&&Number(match[1])<=level)break;node.remove();node=next;}h.remove();});}
   /* blocks re-added after a saved edit go above the sources line, which must stay last */
   function appendContent(html){var src=mainEl.querySelector(".doc-sources");if(src)src.insertAdjacentHTML("beforebegin",html);else mainEl.insertAdjacentHTML("beforeend",html);}
-  function applyEdit(){var route=editRoute(),v=EDITS[route];
+  function applyEdit(){var route=editRoute(),v=EDITS[route];if(route==="#/home"||/^#\/errors/.test(route))return;if(S.tab==="about"&&typeof v!=="string")v=EDITS["#/about"]||EDITS["#/home"];
     if(typeof v==="string"&&/^#\/(b2b|mancala)\/POST/.test(route)&&/Latin letters of different registers/.test(v)){delete EDITS[route];try{localStorage.setItem(EDIT_KEY,JSON.stringify(EDITS));}catch(e){}v=null;}
     var staleApiOverview=/^#\/(b2b|aggr|mancala)$/.test(route)&&typeof v==="string"&&/Error codes & error message|Available errors for response/i.test(v)&&!/group-note/.test(v);
     if(staleApiOverview){delete EDITS[route];try{localStorage.setItem(EDIT_KEY,JSON.stringify(EDITS));}catch(e){}v=null;}
-    if(typeof v==="string")mainEl.innerHTML=v;if(route==="#/home"&&!mainEl.textContent.includes("Winfinity x iClub88")){var notifyHeading=Array.prototype.filter.call(mainEl.querySelectorAll("h1,h2,h3,h4"),function(h){return h.textContent.trim()==="Кого уведомляем";})[0];var notifyList=notifyHeading&&notifyHeading.nextElementSibling;if(notifyList&&notifyList.tagName==="UL"){var notifyItem=document.createElement("li");notifyItem.textContent="Winfinity x iClub88";notifyList.insertBefore(notifyItem,notifyList.firstChild);}}removeChangelog(mainEl);if(/^#\/faq\//.test(route)){Array.prototype.forEach.call(mainEl.querySelectorAll(".qa"),function(q){if(q.querySelector("a[href*=\"2217115759\"]")||/FAQ Slots Platform FRC/i.test(q.textContent))q.remove();});}if(/^#\/faq\/general(?:\/1565556745|\/2217115759)?$/.test(route)){if(route==="#/faq/general/1565556745"||route==="#/faq/general/2217115759"){mainEl.innerHTML="<div class=\"empty\">Раздел удалён.</div>";}else{Array.prototype.forEach.call(mainEl.querySelectorAll(".src-head"),function(h){if(/Мониторинг платформы|FAQ Slots Platform FRC/i.test(h.textContent))h.remove();});Array.prototype.forEach.call(mainEl.querySelectorAll("[id^=\"qa-1565556745-\"],[id^=\"qa-2217115759-\"]"),function(q){q.remove();});}}
+    if(typeof v==="string")mainEl.innerHTML=v;if(S.tab==="about"&&!mainEl.textContent.includes("Winfinity x iClub88")){var notifyHeading=Array.prototype.filter.call(mainEl.querySelectorAll("h1,h2,h3,h4"),function(h){return h.textContent.trim()==="Кого уведомляем";})[0];var notifyList=notifyHeading&&notifyHeading.nextElementSibling;if(notifyList&&notifyList.tagName==="UL"){var notifyItem=document.createElement("li");notifyItem.textContent="Winfinity x iClub88";notifyList.insertBefore(notifyItem,notifyList.firstChild);}}removeChangelog(mainEl);if(/^#\/faq\//.test(route)){Array.prototype.forEach.call(mainEl.querySelectorAll(".qa"),function(q){if(q.querySelector("a[href*=\"2217115759\"]")||/FAQ Slots Platform FRC/i.test(q.textContent))q.remove();});}if(/^#\/faq\/general(?:\/1565556745|\/2217115759)?$/.test(route)){if(route==="#/faq/general/1565556745"||route==="#/faq/general/2217115759"){mainEl.innerHTML="<div class=\"empty\">Раздел удалён.</div>";}else{Array.prototype.forEach.call(mainEl.querySelectorAll(".src-head"),function(h){if(/Мониторинг платформы|FAQ Slots Platform FRC/i.test(h.textContent))h.remove();});Array.prototype.forEach.call(mainEl.querySelectorAll("[id^=\"qa-1565556745-\"],[id^=\"qa-2217115759-\"]"),function(q){q.remove();});}}
     if(route==="#/mancala"){Array.prototype.forEach.call(mainEl.querySelectorAll(".mancala-info"),function(info){info.remove();});Array.prototype.forEach.call(mainEl.querySelectorAll("h1,h2,h3,h4"),function(heading){if(/Информация для Mancala/i.test(heading.textContent)){var block=heading.closest("section,article,.note,.card")||heading.parentElement;if(block)block.remove();}});mainEl.insertAdjacentHTML("beforeend",mancalaInfo());}
     if((route==="#/b2b"||route==="#/aggr")&&!mainEl.querySelector(".winfinity-info"))mainEl.insertAdjacentHTML("beforeend",winfinityInfo());
     if(/^#\/(b2b|aggr|mancala)$/.test(route)){Array.prototype.forEach.call(mainEl.querySelectorAll(".mancala-info p"),function(p){if(/Срок действия JWT-токена/i.test(p.textContent))p.remove();});if(!mainEl.querySelector(".jwt-lifetime"))mainEl.insertAdjacentHTML("beforeend",'<div class="note jwt-lifetime"><strong>Срок действия JWT-токена:</strong> примерно 2 часа.</div>');}
@@ -5037,6 +5190,7 @@ If new parameters or features appear in the API, we will let you know.`},
     if (faqNavCount) faqNavCount.textContent = faqAllItems().length;
     updateRefCounts(); warmRefLocks();
 
+    searchInput.addEventListener("focus", homeSearchReset);
     searchInput.addEventListener("input", runSearch);
     searchInput.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { searchInput.value = ""; runSearch(); }
@@ -5086,7 +5240,7 @@ If new parameters or features appear in the API, we will let you know.`},
       if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); if (document.querySelector(".tabs.is-fixed, .tabs.show-search")) openStickySearch(); else searchInput.focus(); }
     });
 
-    window.addEventListener("hashchange", function () { parseHash(); render(); revealOpen(); });
+    window.addEventListener("hashchange", function () { parseHash(); if (S.tab === "home" || S.tab === "errors") window.scrollTo(0, 0); render(); revealOpen(); });
     parseHash();
     render();
     initEditor();
@@ -5209,6 +5363,32 @@ If new parameters or features appear in the API, we will let you know.`},
 .favs-menu .fav-btn { float:none; width:100%; margin:0 0 12px; border-radius:8px; }
 #favs-toggle.on svg { fill:#f5cd47; stroke:#f5cd47; }
 @media (max-width:480px) { .top { position:relative; } #favs { position:static; } #favs .favs-menu { left:20px; right:20px; width:auto; max-width:none; top:calc(100% - 4px); } }
+.main.no-side > .side { display:none; }
+.main.no-side { grid-template-columns:210px minmax(0,1fr); }
+.main.no-side > .content { grid-column:2; }
+@media (max-width:1180px) { .main.no-side { grid-template-columns:190px minmax(0,1fr); } }
+@media (max-width:980px) { .main.no-side { grid-template-columns:1fr; } .main.no-side > .content { grid-column:auto; } }
+.home-search.search-wrap { position:relative; width:100%; max-width:760px; margin:14px 0 20px; flex:none; }
+.home-search #home-search { width:100%; box-sizing:border-box; padding:15px 18px; border:1px solid var(--line); border-radius:12px; background:var(--panel-2); color:var(--ink); font:inherit; font-size:16px; }
+.home-search #home-search:focus { outline:2px solid var(--accent-soft); border-color:var(--accent); }
+.home-tasks { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin:0 0 16px; }
+.home-task { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--panel-2); color:var(--ink); text-decoration:none; }
+.home-task:hover { border-color:var(--accent); background:var(--accent-soft); }
+.home-task i { font-style:normal; font-size:22px; line-height:1; }
+.home-task b { display:block; font-size:14.5px; } .home-task small { display:block; color:var(--muted); font-size:12.5px; line-height:1.35; margin-top:2px; }
+.err-bar input { width:100%; max-width:760px; box-sizing:border-box; padding:13px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); color:var(--ink); font:inherit; font-size:15px; }
+.err-chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+.err-chips .active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.err-count { color:var(--muted); font-size:13px; margin:10px 0; }
+#err-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr)); gap:12px; align-items:start; }
+#err-list > .err-count, #err-list > .empty { grid-column:1/-1; }
+.err-card { min-width:0; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); padding:12px 14px; }
+.err-card p { margin:8px 0 0; font-size:13.5px; line-height:1.5; overflow-wrap:anywhere; }
+.err-card .fold { margin:10px 0 0; } .err-card .fold > summary { padding:8px 12px; font-size:13px; } .err-card .fold-body p { margin:0 0 8px; }
+.err-card .copy { position:static; }
+.err-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; } .err-head code { overflow-wrap:anywhere; } .err-head .tag { margin-left:auto; color:var(--muted); font-size:11.5px; }
+.err-code { font:700 15px var(--mono); padding:2px 9px; border-radius:7px; background:var(--accent-soft); color:var(--accent); }
+.err-card .err-where { color:var(--muted); font-size:12.5px; }
 .fold { margin:16px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
 .fold > summary { display:flex; align-items:center; gap:9px; padding:10px 14px; cursor:pointer; font-weight:650; font-size:14px; list-style:none; background:var(--panel-2); }
 .fold > summary::-webkit-details-marker { display:none; }

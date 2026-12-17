@@ -1,0 +1,54 @@
+## b2b: версия 1.1.14, отпечаток df7a27fb2f6a79d7
+b2b: 24 ops, 54 schemas, 298 fields compared
+enum differs: startGameRequest.config.lobby_category portal=BankerGames|BlackJack|GameShows|Lounge|Roulette swagger=
+minimum differs: createBonusCampaignRequest.config.quantity_bet_limit portal=[1] swagger=[0]
+minimum differs: createBonusCampaignRequest.config.win_limit portal=[] swagger=[0]
+only portal path: POST:/api/v1/b2b/start/game/anonymous
+only swagger path: POST:/<path-for-cancel-commit-reserve>
+pattern differs: startDemoGameRequest.b2c.id portal=[^[\p{L}\p{N}_-]{1,50}$] swagger=[^[\\p{L}\\p{N}_-]{1,50}$]
+pattern differs: startGameRequest.b2c.id portal=[^[\p{L}\p{N}_-]{1,50}$] swagger=[^[\\p{L}\\p{N}_-]{1,50}$]
+portal only field: RefundArrayItem.refund_transaction_type
+portal only field: startGameRequest.config.lobby_category
+portal only field: startGameRequest.config.vendor_id
+portal only schema: startAnonymousGameRequest
+portal only schema: startAnonymousGameResponse
+required differs: createBonusCampaignRequest.amount portal=0 swagger=1
+required differs: createBonusCampaignRequest.bet_id portal=0 swagger=1
+required differs: transactionFullRequest.transactions portal=1 swagger=0
+required differs: transactionRequest.round_id portal=0 swagger=1
+swagger only schema: cancelCommitReserveRequest
+type differs: RefundArrayItem.refund_transaction_type portal=[string] swagger=[]
+type differs: startGameRequest.config.lobby_category portal=[string] swagger=[]
+type differs: startGameRequest.config.vendor_id portal=[string] swagger=[]
+
+## aggr: версия 1.1.3, отпечаток c2775ab9f3c6eed5
+aggr: 24 ops, 51 schemas, 305 fields compared
+maximum differs: startGameRequest.b2c.int_id portal=[9223372036854776000] swagger=[9223372036854775807]
+only portal path: POST:/api/v1/vendor/authenticate
+pattern differs: startDemoGameRequest.b2c.id portal=[^[\p{L}\p{N}_-]{1,50}$] swagger=[^[A-Za-z0-9_-]+$]
+pattern differs: startGameRequest.b2c.id portal=[^[\p{L}\p{N}_-]{1,50}$] swagger=[^[A-Za-z0-9_-]+$]
+portal only field: transactionInfoResponse.error_reason
+portal only field: transactionInfoResponse.status
+portal only schema: overlayTokenRequest
+portal only schema: overlayTokenResponse
+required differs: transactionInfoRequest.session_id portal=0 swagger=1
+required differs: transactionInfoResponse.status portal=1 swagger=0
+required differs: transactionRoundInfoRequest.session_id portal=0 swagger=1
+type differs: transactionInfoResponse.error_reason portal=[string] swagger=[]
+type differs: transactionInfoResponse.status portal=[string] swagger=[]
+
+## mancala: версия 1.1.14, отпечаток df7a27fb2f6a79d7
+mancala: 23 ops, 52 schemas, 296 fields compared
+minimum differs: createBonusCampaignRequest.config.quantity_bet_limit portal=[1] swagger=[0]
+minimum differs: createBonusCampaignRequest.config.win_limit portal=[] swagger=[0]
+only swagger path: POST:/<path-for-cancel-commit-reserve>
+pattern differs: startDemoGameRequest.b2c.id portal=[^[\p{L}\p{N}_-]{1,50}$] swagger=[^[\\p{L}\\p{N}_-]{1,50}$]
+pattern differs: startGameRequest.b2c.id portal=[^[\p{L}\p{N}_-]{1,50}$] swagger=[^[\\p{L}\\p{N}_-]{1,50}$]
+portal only field: RefundArrayItem.refund_transaction_type
+required differs: createBonusCampaignRequest.amount portal=0 swagger=1
+required differs: createBonusCampaignRequest.bet_id portal=0 swagger=1
+required differs: transactionFullRequest.transactions portal=1 swagger=0
+required differs: transactionRequest.round_id portal=0 swagger=1
+swagger only schema: cancelCommitReserveRequest
+type differs: RefundArrayItem.refund_transaction_type portal=[string] swagger=[]
+
