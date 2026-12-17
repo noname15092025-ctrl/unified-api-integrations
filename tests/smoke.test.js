@@ -99,6 +99,28 @@ async function searchTitles(page, q) {
     assert.ok(t.some((x) => /ставк/i.test(x)), t.slice(0, 10).join(" | "));
   });
 
+  await check("поиск: вопросы обычными словами находят нужную страницу в первых пяти результатах", async () => {
+    await go("#/b2b");
+    const cases = [
+      ["какие поля обязательны в start game", /start\/game/], ["как завершить сессию игрока", /terminate/], ["почему приходит hash mismatch", /hash/i],
+      ["сколько живет токен", /JWT/], ["какие валюты поддерживает red carat", /Red Carat/], ["чем отличается seamless от transfer", /Transfer/],
+      ["как посчитать ggr", /GGR/], ["insuficient funds", /insufficient/i], ["ошибка 412", /412 game not found/]
+    ];
+    for (const [q, re] of cases) {
+      const t = (await searchTitles(page, q)).slice(0, 5);
+      assert.ok(t.some((x) => re.test(x)), q + ": " + t.join(" | "));
+    }
+  });
+
+  await check("ИИ: в материалы попадают поля тела запроса, но не страница с кредами", async () => {
+    const r = await page.evaluate(() => {
+      const c = window.PortalKB.chunks(), s = c.find((x) => x.href === "#/b2b/" + encodeURIComponent("POST:/api/v1/b2b/start/game"));
+      return { text: s && s.text, creds: c.some((x) => /1446707256/.test(x.href)) };
+    });
+    assert.ok(/ОБЯЗАТЕЛЬНЫЕ поля тела[^\n]*b2c\.nickname/.test(r.text), "нет списка обязательных полей");
+    assert.strictEqual(r.creds, false, "страница с кредами попала в материалы ИИ");
+  });
+
   await check("поиск: клик по результату FAQ Slack открывает нужный вопрос", async () => {
     await searchTitles(page, "KVND KIDR");
     await page.click("#results .res >> text=FAQ Slack");
