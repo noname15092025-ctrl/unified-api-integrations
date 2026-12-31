@@ -2566,14 +2566,45 @@ If new parameters or features appear in the API, we will let you know.`},
     updateRefCounts();
     if (S.tab === "faq" && S.ref) { var r = refByPage(S.ref); if (r) { sideEl.innerHTML = pageToc(r); bindSideToc(); } }
   }
+  /* поиск по столбцу Project / URL в таблице кредов; строки «Содержания» скрываются вместе со строками таблицы */
+  function addCredSearch(out) {
+    var table = out.querySelector("table"); if (!table) return;
+    var bar = document.createElement("div");
+    bar.className = "vt-bar cred-bar";
+    bar.innerHTML = '<input type="search" class="cred-search" placeholder="Поиск по Project / URL…" aria-label="Поиск по Project / URL" autocomplete="off"><span class="vt-count" aria-live="polite"></span>';
+    table.parentNode.insertBefore(bar, table);
+    function norm(t) {
+      t = String(t || "").trim();
+      try { t = decodeURIComponent(t); } catch (e) {}
+      return t.toLowerCase().replace(/https?:\/\/(www\.)?/g, "");
+    }
+    var rows = Array.prototype.map.call(table.querySelectorAll("tbody tr"), function (tr) {
+      var c = tr.cells[0], a = c && c.querySelector("a");
+      return { tr: tr, text: c ? norm(c.textContent) + "\n" + norm(a && a.getAttribute("href")) : "" };
+    });
+    var inp = bar.querySelector("input"), cnt = bar.querySelector(".vt-count");
+    inp.addEventListener("input", function () {
+      var q = norm(inp.value), n = 0;
+      rows.forEach(function (r) {
+        var ok = r.text.indexOf(q) >= 0;
+        r.tr.hidden = !ok; if (ok) n++;
+        var link = sideEl.querySelector('.toc-link[data-sec="' + r.tr.id + '"]');
+        if (link) link.style.display = ok ? "" : "none";
+      });
+      cnt.textContent = !q ? "" : n ? "Найдено: " + n : "Ничего не найдено";
+    });
+  }
   function openLock(f, pw) {
     var enc = LOCKED[f.dataset.lock], msg = f.querySelector(".cred-msg"), out = f.querySelector(".cred-out");
     if (!enc) { msg.textContent = "Нет данных для этого блока."; return Promise.resolve(false); }
     msg.textContent = "Расшифровываю…";
     return lockText(f.dataset.lock, pw).then(function (txt) {
-      msg.textContent = ""; out.innerHTML = md(txt);
+      msg.textContent = "";
+      if (out.firstChild) return true; /* уже открыт: не сбрасываем введённый поиск */
+      out.innerHTML = md(txt);
       /* строки расшифрованных таблиц получают id — на них ссылается «Содержание» */
       Array.prototype.forEach.call(out.querySelectorAll("tbody tr"), function (tr, i) { tr.id = "row-" + f.dataset.lock + "-" + i; });
+      if (f.dataset.lock === "ref-1446707256") addCredSearch(out);
       refreshRefSide();
       return true;
     }, function (e) {
@@ -5716,6 +5747,7 @@ If new parameters or features appear in the API, we will let you know.`},
 .vt-box tr[hidden] { display:none; }
 .vt-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; }
 .vt-bar input { flex:0 1 240px; min-width:150px; padding:8px 11px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--ink); font:inherit; font-size:13px; }
+.cred-bar { margin-top:14px; } .cred-bar input { flex-basis:360px; } .cred-bar + table { margin-top:0; } .cred-out tr[hidden] { display:none; }
 .vt-bar button { padding:8px 13px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
 .vt-bar button:hover { border-color:var(--accent); }
 .vt-hint { margin-right:auto; color:var(--muted); font-size:12px; } .vt-count { font-size:12.5px; white-space:nowrap; }

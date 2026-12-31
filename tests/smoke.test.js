@@ -901,6 +901,22 @@ async function searchTitles(page, q) {
     assert.strictEqual(r.newSites.length, 5, "не все новые сайты добавлены: " + r.newSites.join(", "));
   });
 
+  await check("Креды б2б: поиск по Project / URL оставляет только подходящие строки, очистка возвращает все", async () => {
+    await go("#/ref/1446707256");
+    await page.waitForSelector("#content .cred-search");
+    const visible = () => page.$$eval("#content .cred-lock tbody tr", (e) => e.filter((x) => x.offsetHeight > 0).map((x) => x.cells[0].textContent.trim() + " " + ((x.querySelector("a") || {}).href || "")));
+    const all = (await visible()).length;
+    await page.fill("#content .cred-search", "https://TREXBET.com");
+    const found = await visible();
+    assert.ok(found.length > 0 && found.length < all && found.every((x) => /trexbet\.com/i.test(x)), "лишние или нет строк: " + found.length + " из " + all);
+    assert.strictEqual(await page.$$eval('#side .toc-link[data-sec^="row-"]', (e) => e.filter((x) => x.offsetHeight > 0).length), found.length, "содержание не совпадает с таблицей");
+    await page.fill("#content .cred-search", "нет-такого-сайта");
+    assert.strictEqual((await visible()).length, 0);
+    assert.ok(/Ничего не найдено/.test(await page.$eval("#content .cred-bar .vt-count", (e) => e.textContent)));
+    await page.fill("#content .cred-search", "");
+    assert.strictEqual((await visible()).length, all);
+  });
+
   await check("экран входа: при открытии без пароля сайт закрыт, неверный пароль не пускает, правильный пускает и переживает перезагрузку, «Выйти» снова закрывает", async () => {
     // новый контекст, чтобы sessionStorage был пустым
     const ctx = await browser.newContext();
